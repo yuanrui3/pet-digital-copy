@@ -2757,3 +2757,359 @@ scoring counts without 60 real clips). Version 25 and the ruler plus the user's 
 After the judge result, the remaining generative-model ideas (a video model as a motion source, the ruler as a
 teacher, sampling poses instead of averaging) were weighed; none looked likely to be clearly better to the user. The
 user said "Stop here". Version 25 stays.
+
+## Second outside review (2026-11-28; nothing changed on the page)
+The user asked for GPT 6.2 at its highest effort ("Extra High") on the current issues. Prompt:
+`reports/gpt_consult_2026-11-28/prompt.md` (repo root), sent from the user's own ChatGPT (chat "Review digital copy
+project", in the ChatGPT project "Consultation"). It read the public repository at commit 17b1d75 (code and protocol
+only; meshes, motion and videos are not in it), worked about 3 minutes, and gave this answer. I checked each claim below
+in the code.
+
+**Its verdict:**
+- Stopping at version 25 was right.
+- The root cause is the rig. The reconstruction's bones fit the surfaces it saw; they are not an animal's joints, and
+  bone 9 moving both the head and a front leg proves it.
+- The body leads and the legs follow (`gait_cycle.py` builds paw targets around the existing body motion), so there
+  is no coordinated whole-animal motion.
+- The only next step it would try is one bounded day of **re-rigging the existing cat by hand in Blender (GPL)**:
+  joints placed at the anatomy, weights by region with head and legs kept apart, dual-quaternion skinning, the
+  version 25 paw paths moved onto the new skeleton, and an offline video first. Gates: R0 the mesh has four usable
+  legs; R1 bends of 30, 45 and 60 degrees without tearing; R2 the head moves at most 1 mm when only the legs bend;
+  R3 seam copies stay within 0.1 mm; R4 less deformation than version 25; R5 paw drift no worse than version 25;
+  R6 the user's one before/after. Otherwise keep version 25.
+- It rejects more gait tuning, another learned judge, rebuilding from similar footage, physics simulation and video
+  models as a motion source.
+- **A judge:** no trustworthy one is possible with this data. It suggests a dashboard of separate defect measures
+  (paw drift at 4 and 8 mm per 0.1 s, floating or buried paws, joint angles, footfall phases, head against torso,
+  local skin deformation) that may answer "inconclusive".
+
+**Its findings, checked:**
+
+| # | Claim | Checked |
+|---|---|---|
+| C1 | With bone 9 protected, the leg bending still moves bones 8, 10 and 11 as if the middle bone had turned | True (`viewer/index.html`, `bendTo`). A workaround the user liked; a separate head and leg would need a re-rig |
+| C2 | G2 counts a paw as down within 2 cm of the cat's lowest point, so the lift was kept at 2.5 cm against real cats' 1 cm | True (this file, "Real cats' gait from video") |
+| C3 | G2's 1.5 cm per 0.1 s line is about twice what the user notices (4 to 8 mm, P0-5) | True; this file already said so, and the gait gates kept 1.5 cm |
+| C4 | The ruler measures real cats by optical flow and ours by exact surface points, so it may tell the two pipelines apart | True as a design fact; T2 checked it on 2 clips only |
+| C5 | Bones are blended between 0.1 s samples entry by entry, which shrinks them | True (`gait_cycle.py` `interp`, `viewer/index.html` `poseGait`). Measured on the page's walk bones: median shrink 0.02%, 99th percentile 0.7% (legs) to 1.6% (body); but where the rollout's pieces meet, bones turn up to 179 degrees in 0.1 s and collapse in the in-between frame (0.19% of bone steps shrink more than 5%) |
+| C6 | A paw's step trigger uses unsigned distance from its nominal place | True; effect not measured |
+| C10 | `rot_between` fails for exactly opposite directions | Already known (first review) |
+| M2 | `gait_score.py` averages P(real) over each set's windows, not over paired windows | True |
+| M4 | The body-with-steps test mixed the head fix with the bob, and the torso measure counted the head's swing as motion | Already in this file ("Why torso fell") |
+| - | The real cats' torso 0.53 includes the rolling clips 0078 to 0080; without them it is 0.45 | True: later gates still compared against 0.534. The body bob's 0.293 would still fail |
+| - | The prompt's "paws slide on 42% of steps" is the recordings; the walks are 34% | True (my wording in the prompt) |
+
+**Not checked:** whether the home cat's mesh has legs good enough for gate R0, and how much a re-rig would show.
+
+**Fits earlier findings:** Phase 0 already found the rig tears at 36 degrees of bend ("any leg-bending fix needs a leg
+re-rig first"), and the roadmap listed a re-rig as the risky long option. Nothing is started; version 25 stays.
+
+## Re-rigging the home cat (plan, 2026-11-28; checks and stop rule written before building)
+The user: "Plan the re-rig", after the second outside review. Nothing is built yet; this waits for the user's word.
+
+**Root cause it addresses.** Pikachu's home cat has the 25 bones its reconstruction learnt: they fit the videos, not
+a cat's joints. Bone 9 moves the head and a front leg; the front legs tear at the armpit and elbow beyond 36 degrees
+(P0-4). Every leg fix since version 22 has had to work round this.
+
+**What stays exactly as in version 25:**
+- the walks, their timing and the paw targets (`viewer/data/gait.*`);
+- the mesh, coat, grafted head and shadow.
+
+Only the skeleton, the skin weights and the skinning formula change. A before/after then shows the rig alone.
+
+**No Blender.** The outside review suggested Blender for rigging by hand, but nobody would be placing joints by hand
+here. Blender's useful parts can be written in Python on this small mesh (15,695 points):
+- its automatic weights ("bone heat", Baran and Popovic 2007), on the cotangent Laplacian `skin_smooth.py` already has;
+- its volume-keeping skinning (dual quaternions).
+
+The video comes from the page itself, as before. So there is no download and no new tool. Blender stays a fallback
+only if bone heat cannot be solved on this mesh, and it would need the user's word for the download.
+
+**Build (CPU only; the Mac, plus the cluster's CPU for `gait_cycle.py`'s inputs):**
+1. **New skeleton**, placed by script from the rest mesh and checked by eye on an overlay picture (by me):
+   - pelvis, 3 spine bones, 2 neck bones, head, 3 tail bones;
+   - front legs: shoulder (inside the chest), elbow at the bottom of the ribcage pointing back, wrist, paw;
+   - hind legs: hip (inside the pelvis), knee pointing forward, hock pointing back, paw;
+   - leg joints on the centre line of the leg's cross-sections; heights from the mesh and cat proportions, with the old
+     fitted joints as a cross-check.
+2. **Weights:** bone heat with fences:
+   - the head and neck may take only head, neck and spine bones;
+   - each leg takes only its own bones and the body bone it joins;
+   - seam copies are welded first, as in `skin_smooth.py`;
+   - at most 4 bones per point, as the page skins.
+3. **Motion:**
+   - Body bones (pelvis, spine, neck, head, tail) follow version 25 directly. Each frame, each bone is the rigid
+     move that best fits how version 25 moves its part of the cat, as in the grey cat's region retarget.
+   - Legs are bent by two-bone inverse kinematics on the new chains, with elbows back and knees forward. Each wrist or
+     hock goes where version 25's paw bone carries it, and the paw keeps version 25's turn.
+   - Every 30 Hz step is posed. Bones are blended by quaternions, not entry by entry (review finding C5).
+4. **Skinning:** dual quaternions (linear blending also computed, for comparison).
+
+**Checks (version 25 measured the same way on the same frames):**
+
+| | Check | Pass |
+|---|---|---|
+| R0 | Geometry, before any rigging: horizontal slices of the rest mesh from the paws up to the belly | 4 separate leg outlines up to elbow and knee height. Fused or webbed legs: **stop at once** |
+| R1 | Bending, P0-4's test on the new rig: each leg's middle joint bent 36, 45 and 60 degrees, rest pose and 4 recorded poses | At 45 degrees (old rig: 15.4%, girth 72%): at most 10% of leg edges past log 1.3, girth at least 80%, no tears or folds by eye in a close textured render. 60 degrees reported |
+| R2 | Head kept apart: legs bent to 60 degrees, body bones fixed | Head and graft points move at most 1 mm (version 25: about 1 cm) |
+| R3 | Seams | Seam copies within 0.1 mm on every frame |
+| R4 | Skin stretch, G3 on the copy's walks | No worse than version 25 (+1.95). Also reported per leg, at the hips and shoulders, and as the worst single triangle (review M3) |
+| R5 | Paws, skinned paw points at 30 Hz | Share of planted steps sliding 1.5 cm or more no worse than version 25 (4.41%). Also reported at the user's 4 and 8 mm lines, and as height over the scanned floor, not the cat's lowest point (review C2, C3) |
+| R6 | Same motion elsewhere | Body and head points within 5 mm (median) of version 25, so the rig is the only change |
+| R7 | The user | One before/after video: Walk 9, frames 460 to 560, side view, grid floor, as for the head fix. Version 25 against the re-rig, sides drawn at random and named afterwards. Kept only on "clearly better" |
+
+The ruler's P(real) is reported for information only. Per the review, its real-cat torso reference leaves out the
+rolling clips 0078 to 0080.
+
+**Stop rule:**
+- One working day of build. No GPU, no downloads, no changes to the published page.
+- R0 failing ends it at once.
+- After the first full result, at most 2 rounds of adjustment (joint places, fences, heat settings), then stop.
+- R1 to R6 must pass before the user sees a video. As before, the user may still ask to see a failed try.
+- If the user does not find it clearly better, version 25 stays and the re-rig ends.
+- Page work comes only after "clearly better", as its own step: the new bones, weights and dual-quaternion skinning
+  in `skinMesh`, plus a self-test of the page against the offline result (at most 1 mm). It is published only on the
+  user's word.
+
+**Not covered:** the grey cat (it borrows Pikachu's motion through its own rig) and the motion source. Sliding,
+straight-legged recordings and the rollout's snaps stay as they are.
+
+### Re-rig result: R0 fails, the re-rig ends (2026-11-28; user "Start it")
+`rerig/r0_slices.py` (with `rerig/common.py`), `rerig/out/r0.json`; picture
+`reports/rerig_2026-11-28/r0_legs_vs_body.png` (repo root). CPU, about 1 s.
+- **The legs are short stubs under a deep barrel body.**
+  - Horizontal slices of the rest mesh show 2 separate front outlines and 2 separate hind outlines only from 1.5 to
+    7.0 cm above the floor.
+  - At 7.5 to 9.5 cm they spread into the chest and belly; from 10 cm up there is one body outline.
+  - At 1.0 cm only one front paw shows; the other is slightly lifted in the rest pose.
+- **Where the joints would need to be:** the back stands 35.1 cm over the shoulders and 33.2 cm over the hips. By the
+  proportions fixed beforehand, the elbows would sit at 14.0 cm and the knees at 15.0 cm, about 6 cm inside the body.
+- **A correction to the measurement, before judging:** the first run read the withers over the shoulders, which
+  caught the head (36.9 cm). They are now read 6 cm further back. Either way the rule fails by a wide margin.
+- **What the current rig does with this:**
+  - its wrist and hock joints sit at 9.6 to 10.1 cm, right where the legs meet the body;
+  - its middle joints sit at 16 to 21 cm, inside the body.
+  So the visible stub is one stiff piece, and any bend happens inside the barrel. That explains P0-4's tearing at
+  the armpit.
+- **By the rule written first, the re-rig stops here.** A new skeleton could only bend 8.5 cm stubs: at a wrist about
+  3 cm up and at the join. That is not a cat's elbow and knee; the upper legs are not in this mesh at all.
+- **What this means:** the limit is the home cat's shape, not its bones or its motion. A clearly better walk needs a
+  body with real upper legs. Two earlier attempts at one exist: the close-up (Body tab) cat C1, tried whole on
+  2026-11-17, whose paws slid and floated; and the 18-clip rebuild, which gave stub legs. Version 25 stays; nothing
+  else was built or changed.
+
+### Does the Body tab cat have real legs? (2026-11-28; the user: "Check whether the Body tab cat has real legs")
+`rerig/r0_c1.py`, `rerig/out/r0_c1.json`; picture `reports/rerig_2026-11-28/legs_home_vs_body_tab.png` (repo root).
+**Method:** the same test as R0, on C1's 92 posed frames. The page has no rest shape for it, so each frame was
+turned so its "down" points down.
+- Seam copies were welded first.
+- Legs were found at 2.5 cm up. The first run looked at 4 cm, where crossing legs touch; no frame then showed 4 legs.
+- Shoulders and hips were placed at the legs' mean z. The withers were read 0.21 of the shoulder-to-hip distance
+  behind the shoulders, which is the home cat's 6 cm scaled to this cat.
+- Elbow and knee heights used the same proportions as R0.
+
+**Result: no, the same as the home cat, by about the same margin.** 68 of the 92 frames show all four legs.
+- Front legs: separate up to 3.5 cm (median; 10th to 90th percentile 3.0 to 4.5), against 5.8 cm needed. That is 0.61
+  of the way to the elbows.
+- Hind legs: separate up to 4.5 cm (4.0 to 5.5), against 7.8 cm needed. That is 0.54 of the way to the knees.
+- Frames passing: 0 for the front legs and 0 for the hind legs.
+- The home cat, measured the same way: 0.50 and 0.47 of the way (separate to 7.0 cm against 14.0 and 15.0). Up to
+  0.61 and 0.57 if the 8.5 cm where the legs spread into the body is counted.
+- **Reading:**
+  - Two reconstructions from different videos, a month of distant video and a 12-second close-up, agree: the legs
+    disappear into a low belly at about a quarter of the back's height.
+  - Either the real cat looks like this (a chunky, fluffy cat whose elbows and knees are hidden in its fur, in which
+    case the slim-cat proportions are the wrong yardstick), or both reconstructions fill in the armpits and groin,
+    which the camera rarely sees.
+  - Only the real video's own outlines can tell which.
+- Nothing was changed. Version 25 stays.
+
+### The real video's outlines: Pikachu's legs, or the reconstructions? (2026-11-28; the user: "Check the video"; rule fixed before measuring)
+**Data, all on the cluster:**
+- `experiments_cat/fg-skel-heldout-r120/frames.npz`: 75 frames of the close-up video, as 256 px crops. Each has the
+  real outline ("real_mask") and the Body tab cat drawn with that frame's camera ("drawn_mask"). 19 of the frames
+  were held back from training.
+- The cat-85 archive's outlines (`data/cat85/x/database/processed/Annotations`): Pikachu's own clips (certain: 0055
+  to 0065, 0070, 0081) and the other cats' clips.
+  - Left out as uncertain: 0066, 0071 to 0075, 0083 and 0077.
+  - Left out as not this cat and not walking: 0068 (the grey cat), 0069, and 0078 to 0080 (rolling).
+
+**Measure on one outline:**
+- Seen from the side if, in the lowest quarter of the outline's box, there are at least 2 pieces (each at least
+  0.3% of the outline). The leftmost and rightmost pieces' centres must be at least 40% of the box width apart, and
+  the outline must not touch the picture's edge.
+- Floor line: from the bottom of the leftmost piece to the bottom of the rightmost.
+- In the middle 60% of the columns between those two pieces, take each column's lowest outline pixel (the belly
+  underside) and its highest (the back).
+- Leg fraction r = median over those columns of (floor - belly) / (floor - back). It is how much of the side height
+  is clear leg under the belly.
+
+**Comparisons and readings, fixed now:**
+1. **Model against video, same views** (frames.npz, frames seen from the side by the real outline):
+   d = r(real) - r(drawn).
+   - Median d of +0.05 or more: the reconstruction fills in under the body.
+   - Between -0.05 and +0.05: it matches the video; the low belly is the cat's own.
+   - Also reported for the 19 held-back frames alone.
+2. **Pikachu against other cats** (cat-85, real outlines only; one median per clip, at least 5 side frames per
+   clip): if Pikachu's clip median is below the other cats' 25th percentile, Pikachu has unusually little leg under
+   its belly.
+- Camera height and lens change r from video to video, which is why comparison 1 uses the same views.
+- **Clarifications before the run:**
+  - The belly columns are the middle 60% of the widest stretch between the two outer pieces with no leg in the bottom
+    band, so a third leg in between is not taken for the belly.
+  - The close-up crops always touch their box, so the edge test uses each frame's full outline (the cat-85 full-frame
+    outline, the close-up's full-resolution mask).
+  - 0067, 0082 and 0084 are also left out: the clip screening could not tell whether they show Pikachu.
+
+**Result** (`rerig/legs_video.py`, run on the cluster's login node in 23 s, CPU; `experiments_legs/` on the cluster
+and `rerig/out/legs_video.json`; picture `reports/rerig_2026-11-28/legs_real_video.png`):
+1. **Model against video, same views: could not be made.** No close-up frame qualifies:
+   - 46 of 75 frames have the cat cut off by the picture's edge;
+   - 28 do not show two separate legs at the bottom;
+   - 1 is not seen from the side.
+   The close-up never shows the whole cat with its paws and back in frame. Allowing the left and right edges does not
+   help either (still 0 frames).
+2. **Pikachu against other cats** (real outlines):
+   - Pikachu: 3 clips with at least 5 side frames, at 0.31 (0056), 0.28 (0058) and 0.21 (0070; an oblique view, the
+     cat partly walking away).
+   - Other cats: 15 clips, median 0.34 (25th to 75th percentile 0.29 to 0.40; lowest 0.22, 0.23 and 0.24).
+   - **By the rule: Pikachu has unusually little leg under its belly**, but only just (median 0.28 against the
+     others' 25th percentile 0.286), on 3 clips.
+3. **Added after the rule, for information:** the same measure on the models' own outlines, drawn from the side.
+   - The Body tab cat: 0.31 in a level view (18 frames qualify), 0.36 from 15 degrees up (61 frames), 0.375 from 30
+     degrees up. That is as much clear leg as Pikachu's real video shows, or more, so there is no sign that it fills
+     in under the belly.
+   - The home cat: the measure cannot run on it. In the lowest quarter of its outline (its tail stands high) only
+     the body shows; its legs are shorter than the Body tab cat's, as in R0 (0.50 against 0.61 of the way).
+
+**Reading:**
+- Pikachu really is a stocky, low-bellied cat. Its real side outlines show about 28% of their height as clear leg
+  under the belly, against 34% for the other cats here, and the Body tab cat reproduces that.
+- **So R0's yardstick was wrong for this cat, and probably for cats in general.** Elbows at 40% and knees at 45% of
+  the back's height lie above the belly line of even the other cats' real outlines (34%). On a real cat the elbow sits
+  where the leg meets the chest, and the knee sits inside the flank fold.
+- The re-rig therefore stopped on a test that the real Pikachu would also fail. The home cat's legs are still
+  somewhat shorter than the Body tab cat's, so part of its stubbiness is its reconstruction.
+- Nothing was changed. Version 25 stays. Restarting the re-rig with joints placed by the outline (elbow at the
+  leg-chest junction, knee in the flank fold, wrist and hock on the visible leg) would be a new decision for the user.
+
+### The re-rig, restarted (2026-11-28; the user: "Restart the re-rig"; revised rule written before building)
+The build, checks R1 to R7 and the stop rule stay as planned, with one working day counted from now (about 11:50).
+Only R0 and where the joints go change, following the real video.
+- **R0 (revised):** each of the four legs is a separate outline over at least 4 cm of height, so a wrist or hock fits
+  below the elbow or knee. The home cat's legs are separate from 1.5 to 7.0 cm (5.5 cm): pass.
+- **Joints, from the outline and cat anatomy** (cat frame; heights above the floor):
+  - **Front:**
+    - elbow at the top of the leg's separate outline (the leg-chest junction), on the leg's centre line;
+    - wrist on the centre line at 0.30 of the elbow's height;
+    - paw tip at the most forward floor point of the paw;
+    - shoulder joint inside the chest, 0.40 of the withers height above the elbow and tilted 30 degrees forward (a
+      cat's humerus slopes down and back).
+  - **Hind:**
+    - knee at the junction (the flank fold), at the front edge of the leg;
+    - hock on the back edge at 0.50 of the junction height;
+    - paw tip as for the front;
+    - hip joint inside the pelvis, 0.40 of the hip height above the knee and tilted 30 degrees back (the femur slopes
+      down and forward).
+  - **Body:** a centre line from the tail tip through the tail, pelvis, spine, chest, neck and head (the old fitted
+    body joints, plus a pelvis point between the hips). Its bones are fitted, frame by frame, to how version 25 moves
+    their part of the cat.
+- **Legs:**
+  - two-bone inverse kinematics from the shoulder or hip (carried by the fitted chest or pelvis bone) to the wrist or
+    hock, with elbows bending back and knees forward;
+  - the wrist or hock target is where version 25's paw bone carries it, and the paw or foot keeps version 25's paw
+    bone;
+  - as in version 25, a leg may lengthen by up to 5% if it cannot reach, and the paw then follows the wrist.
+- **Motion source:** version 25 itself, as the cluster posed it at every 30 Hz step for the video-model judge
+  (`experiments_jepa/dense/g12/gait_dense.npz`; checked against the page earlier: worst 7e-4). It covers the 16 copy
+  walks, 32,640 steps.
+
+**Build** (`rerig/`, all CPU on the Mac):
+- `skeleton.py`: joints and skin regions.
+  - Junctions at 8.0 to 8.7 cm; the elbows at 8.2 and 8.7 cm.
+  - Wrists at 2.5 and 2.6 cm; shoulders at 20.4 and 20.9 cm, 7 cm in front of the elbows.
+  - Knees at 8.0 and 8.7 cm on the legs' front edges, hocks at 4.0 and 4.4 cm on the back edges, hips at 19.5 and
+    20.3 cm.
+- `weights.py`: fenced bone heat, 22 bones.
+- `rig.py`: body bones fitted to version 25 by weighted rigid fits; legs by two-bone IK with dual-quaternion skinning.
+- `checks.py`: R1 to R6.
+- `bake.py` and `bake_hook.js`: for the video. The local preview's Walk 9 is track 27; its walk data starts at 5440,
+  the dense walk 8.
+
+**Round 0** (`rerig/out/checks_round0.json`):
+
+| Check | Version 25 | Re-rig | |
+|---|---|---|---|
+| R1 edges past log 1.3 at 45 degrees, worst leg and pose | old rig 15.4% (P0-4) | 8.3% (median 5.3%) | pass |
+| R1 girth at 45 degrees | | 0.30 | measured wrongly, see below |
+| R2 head move with legs bent 60 degrees | | 0.0 mm | pass |
+| R3 seam gap | | 0.0 mm | pass |
+| R4 edges past log 1.3, 200 walk steps | 14.9% | 5.7% | pass |
+| R5 paw slides of 1.5 cm or more per 0.1 s (paw centres) | 1.90% | 1.79% | pass |
+| R5 at the 4 / 8 mm lines (30 Hz) | 6.3% / 3.6% | 7.3% / 3.7% | reported |
+| R6 body, head and tail points, median from version 25 | | 13.2 mm (grafted head 6.3 mm) | fail |
+
+- **R1 by eye: fail.** The recorded pose 3000 shows creases across the trunk and round the head. They sit where the
+  fences cut weights off hard: the upper leg bones' 6 cm reach, and the head's edge. A close video frame of Walk 9 shows
+  the same kind of crease on the front leg.
+- **R1 girth, corrected before judging:** the first run re-sliced the bent pose along its new axis and mixed in chest
+  points. Slices are now fixed in the unbent pose, with the leg's own points only.
+- **Why R6 fails:**
+  - Version 25's own body is far from rigid. Fitting one rigid move to each region leaves 18 mm (median) in the
+    lumbar region of version 25 itself.
+  - Below 20 cm the re-rig differs from version 25 by 24 mm (median). There, version 25's skin hangs from the old
+    paw and leg bones (old bones 20, 24, 6, 11, 18, 22 and 5 carry most of the belly), so the belly swings with
+    the legs.
+  - The back above 28 cm differs by 9 mm. So R6, as written, measures the old rig's skin, not the motion.
+- **Round 1 (adjustment 1 of 2):**
+  - Fences stay hard only round the head and tail, and the bones those regions may not take fade out over 4 cm of
+    body next to them.
+  - Legs and body now blend where they meet; leaks under 2% are dropped.
+
+**Round 1** (`rerig/out/checks_round1.json`):
+- R1: edges 9.9% at 45 degrees (pass, narrowly); girth 0.59 (fail; the hind +x leg in every pose).
+- R2 and R3 pass.
+- R4: 8.3% against 14.9% (pass).
+- R5: 1.74% against 1.90% (pass).
+- R6 fails: 12.9 mm; the grafted head 5.7 mm.
+- **By eye, my renderer:** it draws crack lines on version 25 too in recorded pose 3000 (painter's algorithm, no depth
+  buffer), so it cannot judge tears.
+- **By eye, in the page** (Walk 9, 47.6 to 48.4 s, side view, local preview with the bake hook): the front legs' crease
+  is gone, but each front leg now drags the chest skin with it. Reaching forward, the leg shows as a long sheet from
+  the chest to the paw. The upper arm bones carried most of the chest's front.
+
+**Round 2 (adjustment 2 of 2):**
+- Knee pivot on the leg's centre line; hock halfway from there to the back edge. The hips follow, 3.6 to 4.7 cm
+  further back.
+- On body points, the upper arm or thigh weight fades from full at the junction to none 5 cm above it, and the
+  forearm or shank weight to none 2 cm above it.
+
+Result (`rerig/out/checks_round2.json`):
+- R1: edges 9.4% at 45 degrees (pass); girth 0.67 (fail).
+- R2 and R3 pass.
+- R4: 10.4% against 14.9% (pass).
+- **R5 fails:** paw slides of 1.5 cm or more 2.32% against version 25's 1.93% on the same paw points. At the 4 and
+  8 mm lines: 8.7% and 4.7% against 6.4% and 3.9%.
+- R6 fails: 12.6 mm.
+- **By eye, in the page:**
+  - the front legs still merge into the chest as a sheet when they reach forward;
+  - a hind foot sometimes curls back like a hook.
+
+**Outcome by the stop rule: the re-rig ends after its 2 adjustment rounds. Version 25 stays, and no video was
+made.**
+- **What worked:**
+  - the head is untouched by the legs (R2: 0.0 mm, against about 1 cm in version 25);
+  - the skin stretches less overall (R4 in every round: 5.7 to 10.4% of edges, against 14.9%);
+  - texture seams stay shut.
+- **What did not:**
+  - the legs thin at the knee when bent (girth 0.59 to 0.67 at 45 degrees; the old rig's P0-4 gave 0.72);
+  - with joints at the leg-body junction, the 8.5 cm stubs must swing far to follow version 25's paw paths. Those
+    paths were made for the old chains, which pivot about 30 cm up, so the stubs drag the chest skin along;
+  - in round 2 the paws slide a little more.
+- **R6 was written badly:** it measures the old rig's skin (the belly hung from the old paw bones), not the motion.
+  It would have failed any re-rig.
+- **The root cause, as far as this shows:** a new skeleton alone cannot fix this mesh. Its short legs and deep chest
+  need paw paths made for those legs: shorter steps, lower reach. That means changing the walking cycle too, which
+  is a separate decision.
+- **The user's decision (2026-11-28): "Keep v25".** The failed try was not shown. Version 25 stays, and the re-rig ends.
+  The code in `rerig/` is kept for the record.
