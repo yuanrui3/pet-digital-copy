@@ -12,17 +12,21 @@ repository, split out on its own.
 ## Where to start
 
 - `PROTOCOL_CAT.md`: everything about how the cat looks and moves at home. It records every attempt, what was
-  measured, what was kept and why, in order, with each attempt's pass rules written before it was run. The work
+  measured, what was kept and why, in order, with each attempt's pass rules written before it was run. The page
   stopped at version 25 (2026-11-22). The last sections:
   - "A built-in walking cycle on the copy's walks" (version 23);
   - "A cast shadow at home" (version 24);
   - "The head kept off the left front leg, on its own" (version 25);
-  - "A video-model judge": V-JEPA 2 on silhouettes, built and not adopted.
+  - "A video-model judge": V-JEPA 2 on silhouettes, built and not adopted;
+  - "Second outside review" and "Re-rigging the home cat" (2026-11-28). A new skeleton was placed from the cat's
+    outline, after the real video showed this cat is stocky. It was stopped after two rounds, and version 25 stays.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
 - `cluster/`: the processing scripts, run on a GPU cluster (Python, numpy and scipy; Lab4D and Agent-to-Sim for the
   reconstructions).
+- `rerig/`: the re-rig (CPU; Python, numpy, scipy, OpenCV). It needs the page's data files and version 25's poses at
+  every 30 Hz step, which are not included.
 
 ## What is not here
 
