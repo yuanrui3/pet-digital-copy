@@ -20,6 +20,13 @@ repository, split out on its own.
   - "A video-model judge": V-JEPA 2 on silhouettes, built and not adopted;
   - "Second outside review" and "Re-rigging the home cat" (2026-11-28). A new skeleton was placed from the cat's
     outline, after the real video showed this cat is stocky. It was stopped after two rounds, and version 25 stays.
+  - "Third outside review: Gemini" (2026-11-29): it advised stopping at version 25, and its claims were checked.
+  - "Kirin's cat walk, skeleton only" (2026-11-30): a test of the released Kirin text-to-motion models, nothing
+    changed on the page.
+    - The text-only model gives frozen poses.
+    - The text+image model, run with text only, fails the walking check: its legs keep a cat's timing, but the body
+      glides sideways and the paws slip.
+    - Version 25 stays.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
@@ -27,6 +34,8 @@ repository, split out on its own.
   reconstructions).
 - `rerig/`: the re-rig (CPU; Python, numpy, scipy, OpenCV). It needs the page's data files and version 25's poses at
   every 30 Hz step, which are not included.
+- `kirin/`: scoring and the point-light video for the Kirin test (CPU; the same data needs as `rerig/`). The
+  generation scripts are `cluster/kirin_walks.py` and `cluster/dl_kirin.sh`.
 
 ## What is not here
 
