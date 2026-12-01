@@ -3113,3 +3113,281 @@ made.**
   is a separate decision.
 - **The user's decision (2026-11-28): "Keep v25".** The failed try was not shown. Version 25 stays, and the re-rig ends.
   The code in `rerig/` is kept for the record.
+
+## Third outside review: Gemini (2026-11-29; nothing changed on the page)
+The user asked for Gemini "neon" at its highest effort on how to proceed. The model was "4 Neon" ("Deeper analysis")
+with thinking level "High", the top of three, in the user's own Gemini (chat "Please advise on how to proceed with
+this research side project…"). Prompt: `reports/gemini_consult_2026-11-29/prompt.md` (repo root). Gemini's "Import
+code" would have switched on its GitHub connection, so 10 files from the public repository at commit 9a1c617 were
+attached instead: README.md, this file, the page, `gait_cycle.py` and six `rerig/` scripts. It worked about 5 minutes.
+I checked each claim below.
+
+**Its verdict, ranked:**
+1. **Stop at version 25** (recommended).
+   - Every version the user found clearly better removed a glaring flaw or added something new: coat, head, walking
+     cycle, shadow, head fix.
+   - Every partial fix on this mesh failed. The home mesh has about 7 cm of separate leg under a 35 cm body.
+2. **If one last try: a new body.**
+   - A rigged house-cat model released under CC0 or CC-BY, reshaped to the Body tab cat's proportions and dressed in
+     that cat's head and photo coat.
+   - Rigged in Blender (GPL) with Rigify's cat meta-rig.
+   - Driven by a new walk:
+     - hind legs in three segments (hip, knee, hock, paw), the hock opening at push-off and folding in the swing;
+     - front legs with a shoulder blade that glides over the ribs;
+     - the pelvis yawing and rolling with the hind steps, the spine countering, the tail lagging.
+   - Walk 9 is baked first. No GPU; 3 to 4 days.
+   - Gates:
+     - D0 identity: rest renders must read as this cat;
+     - D1 joints: elbows to 60 degrees and a full stride with no tears, chest sheet or hooks, the head still, seams
+       shut;
+     - D2 paws, measured from the scanned floor: slips of 8 mm or more per 0.1 s under 2% (version 25: 3.6 to 3.9%);
+       the hock opening late in stance; no collapse at the rollout's seams;
+     - D3 the user's before/after.
+   - Stop after 4 days and 1 adjustment round.
+   - Its odds of "clearly better": 55 to 65% in a close side view, 25 to 35% in the page's default view from above.
+   - The main risk is a cat that looks computer-made or loses this cat's outline. It says plainly that the result
+     would be an animated puppet wearing this cat's face and fur, no longer a reconstruction.
+3. **Fix the re-rig's bugs and keep the step lengths:** 20 to 25%.
+4. **The re-rig with shorter steps (our option b): no.** Version 25's cycle already sweeps about ±5 cm (`TRIG` 0.05,
+   `LEAD_CAP` 0.04), which matches the real cat's stance. Shorter steps would make it mince.
+5. **SMAL (our option c): ruled out.**
+   - Its licence allows non-commercial research only and forbids passing the model, or works made from it, to others.
+     So a SMAL-based cat could not go on a public page.
+   - It is also coarse: 3,889 points, made from toy scans.
+
+**Where it disagrees with the second review:**
+- A re-rig that keeps version 25's paw paths could only ever give cleaner skin under the same walk.
+- Blender would not have helped.
+- The gates were partly broken: R6, and R1 is a harder test than P0-4.
+
+**Its claims, checked.** Line numbers are this repository's; some of Gemini's were a few lines off.
+
+| # | Claim | Checked |
+|---|---|---|
+| G1 | The new legs' proportions are far from a cat's (`skeleton.py` 88-101): the upper arm is about 2.3 times the forearm and the thigh about 3 times the shank, where real cats are near 1:1 | True. Upper arm 14.0 cm, forearm 6.6 to 7.3; thigh 13.3, shank 4.1 to 4.5; foot 5.4 to 5.8. These follow from putting the elbow and knee at the leg-body junction |
+| G2 | The chest sheet came from the weights, not from reach (`weights.py` 39-67). The new front chains pivot at the shoulders, about 20.5 cm up, with 20 cm of chain. Bone heat uses straight-line distance with no inside-the-body test, so the chest's front takes the upper arm, which runs just inside it, as its nearest bone | True by the code. Round 1 already saw the upper arms carrying the chest's front. **So our reading in "The re-rig, restarted" (stubs that cannot follow the old paw paths) was probably wrong; the weights explain the sheet (G3)** |
+| G3 | Round 2's fade of the upper-arm and thigh weights is undone by the renormalisation that follows it (`weights.py` 88-90), and body points below the junction are not faded at all | **True, measured** on round 2's weights. Body points 3 to 5 cm above the junction, where the fade leaves 10 to 30%, still carry upper-arm or thigh weights of 0.11 to 0.60 (median per leg and height) and 0.72 to 0.96 (90th percentile) |
+| G4 | The hind foot hooks because the foot keeps version 25's paw-bone turn (`rig.py` 132), which the walking cycle never turns (`gait_cycle.py` 147 gives the paw bone no rotation), while a 4 cm shank under a 13 cm thigh swings widely | The code is as described. That this causes the hook is not tested |
+| G5 | Round 2's paw slides rose because the hips moved 3.6 to 4.7 cm back, so forward hind paws went beyond the chain's reach | Not tested. Also true: R5's paw points come from the new rig's weights (`checks.py` 136), so they changed between rounds. Version 25's planted steps fell from 14,967 to 7,997 in round 2, so round 2's R5 is a different sample |
+| G6 | R5 did not report paw height over the scanned floor, as the plan promised: `checks.py` 162 still counts a paw as down within 2 cm of the cat's lowest point | **True: my omission** |
+| G7 | R1 adds 45 degrees to joints that are already bent, so it is a harder test than P0-4 | True. The rest bends are 58 to 63 degrees (front) and 40 to 45 (hind). Whether P0-4's old rig was nearly straight is not checked |
+| G8 | The girth measure fails even a bend that loses no volume (`checks.py` 67-75) | **Not supported.** On an ideal cylinder whose weights blend over ±1 to 2 cm, the same measure gives 0.96 to 0.99 at 36 to 60 degrees. Gemini's own example only works for points that do not turn at all. The 0.59 to 0.67 is real thinning |
+| G9 | `quat` in `rig.py` can flip signs near 180 degrees | True in principle, but it matters only within rounding error of exactly 180 degrees |
+| G10 | `legs_video.py` (line 32) uses the outline's full box height, head and raised tail included, so it overstates how stocky the cat is | **Not supported.** The box only decides which frames count; r is measured per column, the same way for every cat. Gemini's reading of the result agrees with this file's: somewhat stocky, at the other cats' lower quartile on 2 clean clips, and the home reconstruction lost more leg |
+| G11 | The swing is a symmetric sine lift with the paw's turn fixed (`gait_cycle.py` 407); bones are blended entry by entry; the body is pitched 12 degrees nose up | True, and already in this file (review C5; "the body is pitched about 12 degrees nose up") |
+
+**Not checked:**
+- the licences (SMAL's, and those of CC0 or CC-BY cat models);
+- whether a suitable rigged cat model exists;
+- the page's default camera distance (Gemini: 2.6 m);
+- the odds.
+- The motion data it names for the spine and hock: the quadruped motion capture from Mode-Adaptive Neural Networks,
+  CC BY-NC. It links a repository I do not recognise; as far as I know that data comes with the AI4Animation
+  repository.
+
+**Reading:**
+- Two outside reviews and the user's own decisions agree: version 25 stays unless the premise changes.
+- The re-rig failed partly because of my bugs (G3, G4, G6), so it did not fully test the idea. Gemini still gives a
+  fixed re-rig only 20 to 25%, because the walk itself would not change.
+- The one try it rates higher replaces this cat's reconstructed body with an artist's cat. It needs Blender and a cat
+  model downloaded, which needs the user's word first, and 3 to 4 days. Nothing is started.
+
+**The user's decision (2026-11-29): "Stay at v25".** Nothing is built. Version 25 stays, and the re-rig's bugs (G3, G4,
+G6) stay as recorded above.
+
+## Kirin's cat walk, skeleton only (2026-11-30; checks and stop rule written before running)
+**Why.** The user asked whether version 25 is as good as it can get. My answer named a motion model learned from many
+cats as the main lever. Kirin (ECCV 2026) is such a model: it learned quadruped motion from about 30,000 internet clips
+(its AiM3D set), and its code (MIT), trained models (MIT) and data came out in November 2026. The user said "Test it".
+**The test asks one question cheaply, before any body or page work: does Kirin's generated cat walk move like a real
+cat, and better than version 25's walk?**
+
+**What runs:**
+- Kirin's text-only model (`kirin_text`). With no image, there is no gated DINOv3; with no mesh step, there is no
+  paid Rodin; and there is no reconstruction.
+- Prompts, fixed now: "a cat walks forward", "a cat walks slowly across the room" and "a cat walks forward at a
+  steady pace".
+- 10 samples each (seeds 0 to 9), 6 s each (120 frames at Kirin's 20 a second), guidance 2.5 (the model's own
+  default). The output is 34 joint positions per frame.
+- On the cluster, in the existing env-judge (torch 2.5.1, transformers 4.57.6): no new environment, no installs.
+  `cluster/kirin_walks.py` imports Kirin's model code without its plotting and video modules. CPU, or a short A10
+  job (under 0.2 GPU-hours).
+
+**Downloads, to the cluster only (the user's approval first):**
+- Kirin's code, github.com/briannlongzhao/kirin at 252a5eca (MIT), without its submodules (AniMer and SpaTrackerV2
+  are not needed);
+- `kirin_text/` from huggingface.co/briannlongzhao/kirin at c3a9114a (MIT): model.pt (116.6 MB), Mean.npy, Std.npy,
+  args.json;
+- its text encoder, DistilBERT base uncased, from huggingface.co/distilbert/distilbert-base-uncased at 12040acc
+  (Apache 2.0): model.safetensors (268 MB) and the tokenizer files.
+
+**Measures.** The same code runs on Kirin's samples and on version 25's 16 walks, in body lengths and seconds, so
+scale does not matter.
+- **Kirin's skeleton:** paws are joints 9 and 13 (front left, right) and 19 and 23 (hind left, right). Body length is
+  the withers (5) to the tail base (24), median over frames.
+- **Version 25:** a paw is the mean of its paw bone's points, as in `gait_cycle.py`. Body length is 0.33 m.
+- **Stance and swing:** a paw is in stance while it moves backward relative to the body along the direction of
+  travel, and in swing otherwise. This is the real-video method ("Real cats' gait from video").
+- **Gait:** duty factor, stride frequency, swing time, lift (paw height in swing over its stance height), speed, and
+  the lateral-sequence offset (a front paw's swing start after the same side's hind, as a share of the stride).
+- **Slips:** the share of 0.1 s windows with the paw planted (in stance, within 0.03 body lengths of its ground
+  level) in which it moves 0.045 body lengths (about 1.5 cm on our cat) or more across the ground. Also reported at
+  0.025 (about 8 mm).
+- **Real cats,** from the cat-85 video measures (77 strides): duty 0.75, stride frequency 0.75 a second, swing
+  0.30 s, lift 0.031 body lengths, front swing 0.16 of a stride after the same side's hind. Published walking
+  ranges: 0.6 to 2 strides a second, duty 0.5 to 0.8.
+
+**Checks:**
+- **K0, runs clean:** only the downloads above; no gated model, no paid service. Otherwise stop.
+- **K1, it walks:** at least 21 of the 30 samples travel at 0.1 to 1.0 body lengths a second, and every paw
+  completes at least one swing.
+- **K2, a cat's gait:** of these 5 medians over the walking samples, at least 4 in range:
+  - duty 0.6 to 0.85;
+  - swing 0.2 to 0.45 s;
+  - stride frequency 0.5 to 2 a second;
+  - lift at most 0.08 body lengths;
+  - front swing 0.05 to 0.35 of a stride after the same side's hind (a lateral-sequence walk).
+- **K3, paws stay put:** slip share at 0.045 body lengths no higher than version 25's, measured the same way.
+- Version 25 is reported on K2's measures too, for comparison.
+
+**If K1 to K3 pass:** one side-view video. Point-light figures are drawn the same way for both (four paws,
+withers, pelvis, head, joined by lines): Kirin's walk next to version 25's, at the same body size. A real cat from
+the cat-85 keypoints is added if it can be drawn the same way. The user judges it by eye, once.
+
+**Stop rule:**
+- One setup, and one generation round with the prompts and seeds above.
+- No tuning of prompts, seeds or checks after seeing results.
+- If the setup fails twice, or K1, K2 or K3 fails: stop and report, with no video. A failed K3 would mean Kirin's raw
+  paws slide; cleaning that up (foot locking) would be a separate step.
+- Nothing on the page changes either way. Putting the walk on a body would be a new decision for the user.
+
+**Fixed before Kirin's results were in:**
+- **Downloads done** (`cluster/dl_kirin.sh`): Kirin at 252a5eca; `kirin_text/model.pt` 116,586,110 bytes, sha256
+  f6c4d577...aaf3; DistilBERT `model.safetensors` sha256 5e3f1108...0063.
+- **Version 25's paws** in `kirin/kirin_gait.py` are the page's own paw landmarks: each paw's 20 lowest points
+  (`cluster/feet_check.py` `paw_sets`). A dry run first took each paw bone's dominant points, 524 to 1,566 points
+  that cover much of the leg and belly; that would have made version 25's paws look slippery and high-stepping.
+- **Version 25 on these measures** (16 walks, 2,520 strides; body length 0.30 m, neck base to tail base):
+  - duty 0.65; swing 0.23 s; 1.58 strides a second; lift 0.084 body lengths (its 2.5 cm);
+  - front swing 0.45 of a stride after the same side's hind, so not a lateral sequence;
+  - **slips of 0.045 body lengths or more: 0.53% of 11,433 planted windows** (0.025: 1.48%).
+  - This is K3's bar. It is low because version 25's cycle plants its paws by construction.
+
+### Result (2026-11-30): K0 fails; stopped by the rule, no video
+**Generated** (`cluster/kirin_walks.py`, cluster login node, CPU, 211 s; `experiments_kirin/walks.npz`): 30 samples,
+all frozen.
+- Each paw moves 0.005 body lengths against the body over 6 s (median), and lifts 0.002.
+- The bodies drift 0.02 to 0.81 body lengths. Kirin's own foot-contact guesses say the paws are down 73 to 88% of the
+  time.
+
+**Pipeline check (never scored):** Kirin's own README prompt, "a horse rears up on its hind legs", and "a dog runs
+forward" (3 seeds each) are frozen too. The root height moves 0.005 body lengths.
+
+**Diagnostics** (`cluster/kirin_debug.py`, `cluster/kirin_debug2.py`):
+- The checkpoint loads cleanly through Kirin's own `load_saved_model`: 156 tensors, no missing or unexpected weights.
+- The text does steer the model: changing the prompt moves its output by 0.74 to 0.92 (rms, in the model's units).
+- But whatever the prompt, at 60 frames (its training length) or 120, its output barely changes over time: 0.003
+  against 0.6 to 0.9 across poses.
+- **The decisive test:** at diffusion step 0, where a working denoiser returns roughly its input, its output ignores
+  its frame-by-frame input. Fed noise or a slow wave that changes over time (spread 0.5 to 1.0), it returns a spread
+  over time of 0.002, with correlation 0.00 to the input.
+- **So the released text-only model, built and loaded by Kirin's own code, cannot make motion; it gives one frozen
+  pose per prompt.**
+- **A possible cause (not checked):** `prepare/export_checkpoint.py` saves the "model_avg" (EMA) weights when they
+  exist, and this model's args.json says it was trained without EMA. The README trains the text+image model with
+  `--use_ema`.
+- **Also seen:** Kirin's normalisation has very wide spreads for root speed and joint velocities (median std 5.8 and
+  7.8, against 0.14 for joint positions). Even a working model might move its root poorly.
+
+**Outcome:**
+- K1 to K3 were not scored: there are no walking samples. Version 25's measures above stand for reference.
+- **By the stop rule the test ends.** Nothing on the page changed.
+- The downloads stay on the cluster (`code/kirin`, `models/kirin`, `models/distilbert-base-uncased`), with the outputs
+  in `experiments_kirin/`.
+- **To try again would be a new decision:** either the authors fix the text-only release, or Kirin's text+image model
+  (`kirin_text_image/`, 118 MB more, MIT, trained with EMA) is run with text only. Its photo input would need the
+  gated DINOv3.
+
+### Retry with Kirin's text+image model (2026-11-30; the user: "Try the other model"; written before downloading)
+**The only change is the model:** `kirin_text_image/` from huggingface.co/briannlongzhao/kirin at c3a9114a (MIT;
+model.pt 118,157,814 bytes, with Mean.npy, Std.npy and args.json). The download was approved by the user.
+- It was trained with EMA (`use_ema` true, 150,000 steps at batch 512), with the image left out 10% of the time.
+- It is run with text only, as Kirin's own `generate.py --no_image` does: the model's image branch is switched off,
+  so there is no photo and no gated DINOv3.
+- The prompts, seeds, length (6 s), guidance (2.5), measures, checks K1 to K3 and the video rule all stay as written
+  above.
+
+**K0, made concrete now (from the first model's failure):** before any walk is generated, at diffusion step 0 the
+denoiser's output must follow its input. Fed noise over 60 frames, the output must correlate at least 0.3 with the
+input, and its spread over time must be at least a fifth of the input's. Otherwise stop.
+- These bars are lenient on purpose: a working denoiser fed pure noise may partly clean it rather than copy it. The
+  failed model scored 0.00 and 0.002 against 1.0.
+- A first draft had a 0.5 correlation bar; it was changed before anything was downloaded or run.
+
+**Stop rule:** this is the second and last setup. If K0 fails again, the Kirin test ends for good. Otherwise the stop
+rule above stands: one generation round, no tuning.
+
+**Retry result (2026-11-30): K0 fails again; the Kirin test ends by the stop rule.**
+- **Downloaded:** `kirin_text_image/model.pt`, 118,157,814 bytes, sha256 6362a25e...9800.
+- **K0** (diffusion step 0, noise over 60 frames; `cluster/kirin_walks.py`, which stops on K0): correlation 0.114
+  (bar 0.3), output spread over time 0.095 of the input's (bar 0.2). **Fail. No walks were generated.**
+- **Unlike the text-only model** (0.00 and 0.002), this model does respond to its input.
+- **A diagnostic afterwards** (`cluster/kirin_debug2.py`; not scored, the verdict stands): a smooth input that changes
+  over time is followed with correlation 0.23 and 0.29 of its spread. That is still far from a denoiser that hands
+  back its input. Neither test input is a real motion, so whether this model can walk is not settled.
+- **Outcome:** Nothing on the page changed. Generating the walks anyway would be outside the rule and needs the
+  user's word. K1 to K3 would still apply.
+
+### Generated anyway, outside the stop rule (2026-11-30; the user: "Generate anyway"; written before generating)
+- **The user chose to generate despite K0's fail.** K0 stays a fail on the record; this run is outside the stop rule.
+- `cluster/kirin_walks.py` skips its K0 stop only when `KIRIN_K0_OVERRIDE=1` is set, and then prints that K0 was
+  overridden.
+- **Nothing else changes:**
+  - the same model (`kirin_text_image`, text only), prompts, seeds, 6 s, guidance 2.5;
+  - one generation round, no tuning of prompts, seeds or checks;
+  - K1 to K3 and the video rule exactly as written above.
+- If K1, K2 or K3 fails: report, no video. Nothing on the page changes either way.
+
+**Result (2026-11-30): K1 fails, 0 of 30; no video. The Kirin test ends.**
+- **Generated** (`cluster/kirin_walks.py` with the override, CPU, 227 s; `experiments_kirin/walks_image.npz`): 30
+  samples, K0 again 0.114 and 0.095, as before.
+- **K1 fails: none of the 30 samples is "walking".** All of them travel at 1.07 to 3.88 body lengths a second against
+  the range of 0.1 to 1.0. Four samples also have a paw with no complete swing. K2 and K3 have no samples to score.
+- **Joint map checked on these samples** (the failure is not a mislabelled joint): along the neck-to-tail axis the
+  nose is 1.10 body lengths ahead of the middle, front paws 0.56 ahead, hind paws 0.46 behind; spine pitch 5 degrees.
+- **What the samples do (described afterwards, on all 30; not scored, the verdict stands):**
+  - **The legs keep a cat's rhythm in the body's own frame:**
+    - duty 0.75 (real cats 0.75);
+    - swing 0.30 s (0.30);
+    - 0.87 strides a second (0.75);
+    - lift 0.022 body lengths (0.031);
+    - front swing 0.29 of a stride after the same side's hind (0.16).
+    - That is 163 strides, all five K2 medians in range. Version 25 has three of five in range: lift and lag miss.
+  - **But the body glides, mostly sideways:**
+    - it moves at a median 2.3 body lengths a second;
+    - in 28 of 30 samples its direction of travel is more than 60 degrees off the way it faces (median cosine 0.12);
+    - it turns 32 degrees over 6 s (median).
+    - The legs push back at only 0.28 body lengths a second, so the paws are dragged: 99.7% of planted windows
+      slip at 0.045 body lengths or more, against version 25's 0.53%.
+  - **A likely cause (not checked):** the root's travel. Kirin's normalisation of root speed has a wide spread (see
+    the first result above), and this model's step-0 test showed it follows its input only weakly.
+- **Outcome:** no video, by the rule. Nothing on the page changed. Kirin's leg timing alone (not its root travel) is
+  the only part that looked usable. Using it would mean re-driving the walk from v25's own body speed, a separate
+  build and a new decision for the user.
+
+**Video anyway (2026-11-30; the user: "Show me the video anyway"; not a check, nothing scored):**
+- `kirin/kirin_video.py` makes it as the video rule describes: point-light figures drawn the same way, at the same body
+  size. The output is `reports/kirin_walks_2026-11-30/kirin_vs_v25.mp4`, plus a half-speed copy; both are git-ignored.
+- **Which samples (fixed by rule, not chosen by looks):**
+  - Version 25: walk 9, the walk of the earlier before/after videos. The clip is its first 6 s in which the body keeps
+    moving; that window starts at 0 s.
+  - Kirin: the first three samples of "a cat walks forward" (seeds 0, 1, 2).
+- **Layout:** two rows, from the side and from above. In the top-down row, each paw's last second is drawn as dots
+  against a grid that stays put in the room.
+- **No real cat in it.** The cat-85 keypoints are 2D video points, so they cannot be drawn from above the same way.
+- **What it shows:**
+  - Kirin's legs step under a level body.
+  - From above, its paw dots streak sideways while the body faces up: the whole figure glides, at 1.5 to 2.9 body
+    lengths a second on average, against version 25's 0.56.
+
+**The user's decision (2026-11-30), after the video: "Stop here".** The Kirin test is over and version 25 stays.
