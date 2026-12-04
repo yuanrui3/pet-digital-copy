@@ -27,6 +27,10 @@ repository, split out on its own.
     - The text+image model, run with text only, fails the walking check: its legs keep a cat's timing, but the body
       glides sideways and the paws slip.
     - Version 25 stays.
+  - "Footage sources" (2026-12-04): a search of pet video accounts and lab gait studies, nothing changed on the
+    page.
+    - No public account fits as it is: the footage is edited and handheld, with little side-on walking.
+    - Footage that fits would have to be shot on purpose, so a shot list for an owner was drafted.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
