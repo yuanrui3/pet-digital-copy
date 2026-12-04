@@ -3391,3 +3391,92 @@ rule above stands: one generation round, no tuning.
     lengths a second on average, against version 25's 0.56.
 
 **The user's decision (2026-11-30), after the video: "Stop here".** The Kirin test is over and version 25 stays.
+
+## Footage sources: a GPT deep research on pet video accounts (2026-12-04; nothing changed on the page)
+**Why:** the user asked whether pet influencer accounts could supply footage that fits the copy's needs, and said
+"Run it" to a deep research with GPT-6.2 at Extra High.
+
+**What ran:**
+- ChatGPT's Deep research mode with the effort slider at Extra High. The brief has no personal details and links no
+  repository (`reports/gpt_research_2026-12-04/prompt.md`; the report is `answer.md` there; both git-ignored).
+- The brief asked for sources with one identifiable cat or dog, hundreds of clips, long lightly edited takes, the same
+  home, side-on walking with the paws and floor in view, all-round close-ups, several cameras at once, and reuse terms.
+- The run took 2 minutes: 113 searches, 34 citations. **The report says itself that it could not look at video
+  frames.** It ranked sources by titles, counts and third-party statistics pages.
+
+**Its answer, in short:**
+- "The strongest verified free/public candidates are not the biggest pet-influencer accounts."
+- Best cat: Mia, a Bengal, on the YouTube channel "Albert & Mia" (OutdoorBengal), for its leash-walking and agility
+  videos. Best dog: Louie the Beagle (721 videos).
+- Best fixed-camera sources: Kitten Academy (a foster room streamed all day since 2016) and TinyKittens. Neither is
+  confirmed to have several cameras running in sync.
+- Lab sources for gait: a 2008 PLOS ONE study of six cats on a runway with a force plate, and a 2025 University of
+  Liverpool dataset of 27 working dogs (CC BY 4.0).
+- YouTube's terms forbid downloading without written permission, so every channel needs its owner's consent. It
+  advises asking owners for their original files, not the uploaded copies.
+
+**Checks (2026-12-04; pages opened by me or by two fetch helpers):**
+
+| Claim | Check | Result |
+|---|---|---|
+| OutdoorBengal: one Bengal cat, 290 videos, the named walking and agility videos | Channel page and its video list | Holds: 296 videos, 307 thousand subscribers; the titles and lengths match |
+| It is the "strongest gait candidate" | 68 frames, one every 5 s, of its main leash-walk video (5:33) | **Does not hold.** The camera is handheld and looks down from behind. The cat wears a harness on rough ground. About 5 of the 68 frames show it side-on and large |
+| Its agility video gives useful body motion | 98 frames, one every 10 s (16:19) | Weak: a fixed camera indoors, but the presenter fills the frame and the cat is small beside him |
+| A Seoul home channel streams three named cats for 5 to 12 hours at 1440p | Channel page, stream list, and 75 frames from three parts of a 9-hour stream | Holds (86 videos, 53 subscribers, 30 frames a second), **but** the camera points at a cat bed and the cats sleep: no walking in the sample |
+| Kitten Academy exists and shows foster cats | Channel page | Holds. The 2016 start, the video count and its two-camera video were not checked |
+| YouTube's terms forbid downloading without permission | Terms page | Holds; the page has no research exception |
+| PLOS ONE cat study: six cats, force plate, video at 60 and 125 frames a second, in sync | Article page | Holds. Only two small sample videos are offered (0.33 MB each); no raw data |
+| Liverpool dog dataset: 27 dogs, open, CC BY 4.0 | Catalogue page | Holds, but it covers trotting only and the archive is 248 kB, so it cannot hold video |
+| Dryad cat accelerometer set: nine cats, no video | Dataset page | Holds: one 6 MB table |
+| Cat landing study: two cameras and a force plate at 1,000 a second | Article page | Holds; no data posted |
+
+**Not checked:** TinyKittens (its pages would not open), the Explore.org cameras, the 2024 Journal of Physiology
+paper (blocked), Louie the Beagle, Maru, Hosico, the Bilibili account, the other ranked channels, and the paid assets.
+
+**Reading:**
+- The report's own bottom line holds: big pet accounts do not fit as they are. They are edited and handheld, the pet
+  is often small in the frame or wearing gear, and little of the footage is side-on walking.
+- Nothing found has several cameras in sync or a record of paw contact for a pet. The lab studies have both, but not
+  as downloadable video.
+- Long home streams have the fixed camera and the same room, but the one sampled shows sleeping cats.
+- **So the footage that fits would have to be shot on purpose,** by an owner who agrees: a short shot list (side-on
+  walks along a wall, a slow walk-round close-up, 60 frames a second or more). Asking a channel owner for originals
+  or a short custom shoot is one route; filming a pet the user has access to is the other.
+- Any new animal would be a new copy from scratch, not a better Pikachu.
+
+### A shot list for an owner (2026-12-04, drafted on the user's word "Draft a shot list")
+
+**What it is:** a short document an owner can film from, titled "Pet filming shot list"
+(a private document). Nothing on the page changed, and no
+filming has been asked of anyone.
+
+**What each shot is for:**
+
+| Shot | Amount | Gap it answers |
+|---|---|---|
+| 1. Side-on walks: phone fixed and low, as far from a wall as the path is long (3 m for a cat), tape on the wall every 50 cm | 20 passes each way, 4K at 60 frames a second | Too few walking clips (34) to measure this cat's gait |
+| 1, with a second phone at one end of the path, a clap to sync | As many passes as possible | Legs never seen from two sides at once |
+| 2. The same walks in slow motion | 5 passes each way, 240 (or 120) frames a second | No clean record of when the paws touch the floor |
+| 3. Walk-round close-up of the standing pet, 1 m away | 3 circles level, 3 from above, about 30 s each | Legs that rebuild as stubs or fuse; the old close-up was 12 s |
+| 4. Handheld walks beside the pet from its four sides | 3 clips of 10 to 20 s per side | Body and legs in motion from all round |
+| 5. Everyday moves, fixed phone (optional) | 2 or 3 of each | Poses other than walking |
+| 6. A fixed corner camera over 5 or more days, and a sweep of the empty room (optional) | 10 to 20 minutes a day | The home part: where the pet goes, and the room |
+
+It also asks for weight, body length, shoulder height, a side photo with a tape measure, and coat close-ups.
+
+**Size:** about 13 GB for shots 1 to 4 and about 20 GB for all six. These use an iPhone's approximate sizes per minute
+(400 MB at 4K and 60 frames a second, 480 MB for slow motion at 240, 60 MB at 1080p and 30).
+
+**Not checked:**
+- The amounts are judgement, not measured needs: nobody has filmed from the list, so nothing shows yet that this
+  footage gives better legs.
+- The slow-motion size is from one web source, and the AirDrop setting named in the list ("All Photos Data") was
+  written from memory.
+
+**The user's decision (2026-12-04): "Yes, keep them".** The list's last section promises an owner things on the
+user's behalf, and the user confirmed them as written:
+- the videos and photos stay private, and only the 3D copy is shown, on a non-commercial page;
+- the room is shown only if the owner films shot 6 and agrees;
+- measurements from the videos, such as stride length and timing, may be published as numbers;
+- people caught in frame or on the sound are not used or shown;
+- the copy is taken down and the videos deleted when the owner asks.
