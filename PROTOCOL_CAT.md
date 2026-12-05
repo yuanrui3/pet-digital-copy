@@ -3480,3 +3480,63 @@ user's behalf, and the user confirmed them as written:
 - measurements from the videos, such as stride length and timing, may be published as numbers;
 - people caught in frame or on the sound are not used or shown;
 - the copy is taken down and the videos deleted when the owner asks.
+
+### The shot list trimmed, a Chinese version, and how owners will be asked (2026-12-04)
+
+**On the user's word:** "trim the video requirement down to something that can be done rather simply", "make a
+Chinese version", and "I am dropping [the university] email option, instead just create a Reddit post for [the university] channel".
+Nothing on the page changed, and nothing has been sent or posted.
+
+**The list now:** three shots, about 15 minutes, one phone, about 3 GB at 4K and 60 frames a second.
+
+| | Before | Now |
+|---|---|---|
+| Side-on walks past a fixed phone | 20 passes each way, tape on the wall for scale | 5 passes each way, no tape; scale from the pet's stated length |
+| Walk-round close-up | 3 circles level, 3 from above | 1 level, 1 from above |
+| Handheld walks beside the pet | 3 clips from each of four sides | 1 clip from the left, 1 from the right |
+| Slow-motion walks | 5 passes each way | A welcome extra, not asked |
+| Second phone, everyday moves, home life | Optional shots | Dropped |
+| Measurements and photos | Weight, length, shoulder height, side photo, coat close-ups | Name, weight and length only |
+
+**What the trim gives up:**
+- About 10 passes for the gait instead of 40, and no slow-motion record of paw contact.
+- No view of the legs from two sides at once, which was one of the three gaps the first list answered.
+- No home footage, so a copy made from this list is a body and a walk, with no life at home.
+
+**Chinese version:** a second tab, "中文", in the same document, with its own sketch. Creators in mainland China
+cannot open the document's link, so it has to reach them as an exported file or as pasted text.
+
+**How owners will be asked:**
+- A university email was looked into and dropped by the user. No university list is open to post to: each list's owner
+  decides, off-topic mail counts as unsolicited, and the university newsletter's call for participants needs an IRB number.
+- A Reddit post for the university's subreddit and a Chinese private message for Bilibili creators are drafted. The Reddit post is
+  not posted. The Bilibili message was sent later the same day (next section).
+  Both promise the owner a 3D copy that turns in the browser, and a walking one only if the footage allows.
+- YouTube's messages are by invitation link only, so a creator there is reached by a listed email, another site or
+  a comment.
+
+**Not checked:**
+- the university subreddit's posting rules: the page could not be opened by any of three routes.
+- Whether owner-filmed pets count as animal research under the university's policy, if the project runs under the university's name.
+- How many copies can be made and how fast: the drafts leave both numbers blank for the user.
+
+### Bilibili creators asked (2026-12-04)
+
+The user's words: "only look for those I subsribe to", then "The 12 best fit" and "Yes, send".
+
+- **Who:** only accounts the user already follows on Bilibili. Of 320, 20 keep their own cat or dog; the 12 that are
+  active and small to mid-sized were asked (9 cat accounts, 3 dog accounts). The names are kept in a private file
+  outside this record.
+- **How:** one private message each, sent from the user's own account on 2026-12-04, about half a minute apart.
+  Bilibili's record shows one message per creator, none failed. Bilibili allows one message until the creator
+  replies or follows back, so there is no follow-up unless they answer.
+- **What it says** (the user approved the text and each pet name before sending):
+  - The ask: three short phone shots, about 15 minutes.
+  - The promise: a 3D copy that turns in the browser, a walking one only if the footage allows, sent when it is
+    done. No delivery date is promised.
+  - The creator may use the copy freely in their own videos. This is a new promise, confirmed by the user.
+  - The same terms as the shot list: videos stay private, only the 3D copy is shown, takedown and deletion on
+    request.
+  - It calls the copy a research prototype: recognisable, not film quality.
+- **Still open:** no replies yet. A creator who says yes needs the Chinese shot list as a file or pasted text, and
+  somewhere to upload. Up to 12 copies could be owed.
