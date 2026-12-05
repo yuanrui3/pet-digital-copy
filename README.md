@@ -31,6 +31,10 @@ repository, split out on its own.
     page.
     - No public account fits as it is: the footage is edited and handheld, with little side-on walking.
     - Footage that fits would have to be shot on purpose, so a shot list for an owner was drafted.
+  - "The shot list trimmed" and "Bilibili creators asked" (2026-12-04): asking owners to film, nothing changed on the
+    page.
+    - The shot list is cut to three simple phone shots, about 15 minutes, with a Chinese version.
+    - Twelve pet video creators were each sent one private message offering a 3D copy of their pet. No replies yet.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
