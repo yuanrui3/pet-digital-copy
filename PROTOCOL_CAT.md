@@ -3540,3 +3540,1059 @@ The user's words: "only look for those I subsribe to", then "The 12 best fit" an
   - It calls the copy a research prototype: recognisable, not film quality.
 - **Still open:** no replies yet. A creator who says yes needs the Chinese shot list as a file or pasted text, and
   somewhere to upload. Up to 12 copies could be owed.
+
+### Would creators' existing videos do, and what ByteDance has released (2026-12-04)
+
+The user's questions: if creators agree to the use of their videos but will not film new ones, can the existing
+videos reach the goal; and what has ByteDance done for pet digital copies, given its training data.
+
+Nothing was downloaded, nothing was run, and nothing on the page changed.
+
+**Existing videos.** Looked at the 12 creators who were asked.
+
+| Measure | What was found |
+|---|---|
+| Number of videos | 145 to 1,086 per creator |
+| Length | Median 31 to 188 s; the newest 100 videos add up to 54 to 290 minutes per creator |
+| Shape | 6 of 12 film mostly upright (5 videos checked each); 1080p to 4K |
+| Titles that mention walking (走, 遛, 散步, 跑) | 1 to 18 per creator for 11 of them; 47 for the trained film dog. Many are not about walking (偷走, 夺走). |
+| Frames, 8 videos, one frame per 5 s | Close-ups on beds and sofas, a cut every few seconds, captions burned in, screen recordings |
+| Walking in those frames | A phone on the floor with the cat walking up to it (2 videos, one creator); dogs filmed from above or behind on a lead; a dog far off in a park. No side-on walk. |
+
+Against the three gaps the copy has:
+- **Too few walking clips:** a few head-on clips per creator. They give the order and timing of the steps, not the
+  stride or the legs seen from the side.
+- **Legs never seen from several sides at once:** not answered. Many views on different days show the coat and the
+  body from all round, which helps the body, but each day is a different pose.
+- **No record of paw contact:** only in the floor-level clips, and those floors are glossy tile.
+
+Reading: existing videos could give a body with its coat, if a clip happens to go round the pet or the pet turns
+round in it. They would not give that pet's own walk. The sample is 8 videos and frames 5 s apart, so a clip-by-clip
+screen could change this.
+
+**ByteDance.** No pet-copy or animal-reconstruction project, product or dataset of ByteDance's was found, in
+English or Chinese. What it has released that touches the problem:
+
+| Release | What it does | Terms |
+|---|---|---|
+| Puppeteer (with NTU; NeurIPS 2025) | Gives any mesh a skeleton and skin weights, then fits the rig to a reference video | Code and weights Apache-2.0 |
+| MagicArticulate (CVPR 2025) | Earlier skeleton and skin-weight model; a set of 48,000+ rigged models | Apache-2.0; the data set's terms are not stated |
+| TraceAnything (ICLR 2026) | Any video to a 3D track for every pixel | Code Apache-2.0; weights non-commercial |
+| Depth Anything 3 | Depth and camera from any video | Code Apache-2.0; large weights non-commercial |
+| Seed3D 2.0 | One image to a 3D model with parts and joints | Paid service only, no weights |
+| Seedance 2.0 and 2.5 | Video from reference images and clips | Paid service only; makes video, not a 3D copy |
+
+- Puppeteer's rigging is the only piece aimed at the home cat's known root cause, its rig. Not tried.
+- Found on the way, not ByteDance: ReWild4D (one video to a 4D animal, research licence, its instructions cover
+  only its own prepared data), 4D-Animal (Apache-2.0; dogs only, and already used here for the first dog look test), and the Animal-in-Motion
+  pipeline (Apache-2.0, labels web videos of four-legged animals).
+
+### Puppeteer's automatic rig on the home cat (2026-12-04; the user: "Yes, one test"; rules written before anything was downloaded)
+
+One bounded test. Nothing on the page changes whatever the result: version 25 stays.
+
+**What it aims at.** The home cat's known root cause is its rig. The hand re-rig stopped after two rounds with thin
+knees and the chest skin dragged by the front legs. Puppeteer's rigging part gives any mesh a skeleton and skin
+weights from two trained models.
+
+**What is tested.** Only a new skeleton and new skin weights for the home cat's own mesh at rest (welded: 15,002
+points, 30,000 faces). The mesh, coat, grafted head, shadow and walk are not touched.
+
+**What is not tested.** Puppeteer's animation part (it needs a reference video; its own demo makes one with a paid
+video generator). Any walk.
+
+**What it cannot fix.** The mesh's legs are stubs of about 8 cm under a 35 cm body. A rig does not lengthen them.
+Gemini's review put a repaired re-rig at 20 to 25%.
+
+**Settings, fixed now.**
+- Puppeteer's code at commit `1c0f9fc6`, run as its own `demo_rigging.sh` runs it:
+  - skeleton: `puppeteer_skeleton_w_diverse_pose.pth`, 8,192 points, `--apply_marching_cubes --joint_token
+    --seq_shuffle`, seed 0, one beam;
+  - skin weights: `puppeteer_skin_w_diverse_pose_depth1.pth`, `--post_filter --depth 1`.
+- The mesh goes in turned to y up with the head toward +z, in metres. The rig comes back in the same frame.
+- One run. One fallback, only if P0 fails: the README's other skeleton model
+  (`puppeteer_skeleton_w_diverse_pose_bone_token.pth`, `--hier_order`), once.
+- No other settings are tried and the output is not edited. Before scoring, the weights are trimmed as the page
+  trims them: under 2% dropped, at most 4 joints per point.
+- If a library cannot be installed and a stand-in is needed to run at all (for example another attention
+  routine), that is written down with the result. It is not a second try.
+
+**Checks** (`rerig/prig_checks.py`; skinning by linear blending, as the page does). The code was first run on the
+hand re-rig's round 2, a known failure, to see that it catches what failed there.
+
+| Check | What is measured | Pass | Round 2, measured the same way |
+|---|---|---|---|
+| P0 skeleton | Each leg has its own chain of 2+ joints, at least 1 of them inside the separate leg; legs share no joint; 1+ head joint, 2+ tail joints, 3+ trunk joints | all hold | passes |
+| P1 knees | Each leg joint below the top one bent 45 degrees further, in the rest pose and four recorded walking poses (frames 500, 3000, 6000, 9000): the leg's edges stretched past 30%, and the leg's narrowest girth near the joint against unbent | edges at most 10% and girth at least 0.80, in every case | **fails**: girth 0.726 at worst, under 0.80 in 5 of 40 cases; edges 9.3% at worst |
+| P2 head | Every leg joint turned 60 degrees (top joints 30): how far the head and its grafted points move | at most 1 mm | passes (0.0 mm) |
+| P3 chest | Each leg's top joint swung 30 degrees each way: nearby body edges stretched past 30%, and how far the body's centre line moves as a share of the leg's own move | under 15.1% and under 19.8% on every leg; the leg itself moves 4 cm or more | **fails**: 19.4% and 27.1% at worst |
+| P4 seams | Seam copies after bending | within 0.1 mm | passes |
+
+- The recorded poses are put on a rig by fitting each joint's own rigid move to version 25's posed points. Round 2's
+  own record used its leg solver and dual quaternions and had 0.669 as its worst girth. Both ways it fails.
+- **P3's line is relative, and why.** A first rule (at most 10% of nearby body edges) was dropped before any
+  Puppeteer output existed: round 2's weights smoothed 640 times still give 11.3%, and by then the knees and the head
+  fail. So no rig reaches it on this mesh. P3's lines are round 2's best leg on each number. P3 can say "better than
+  a failure that was plain to see". It cannot say "good". The swing picture is shown beside round 2's.
+
+**Stop rule.**
+- Any of P0 to P4 fails (P0 after its one fallback): the test ends. No adjusting and no second round.
+- All pass: still nothing is published. Driving the rig with version 25's walk, the paw check and a before/after
+  video would be a new decision for the user.
+
+**Cost.**
+- Downloads, on the cluster only (`cluster/dl_puppeteer.sh`): 11.3 GB of model files plus code; 15.7 GB if the
+  fallback is needed.
+- A new environment `env-puppeteer` (`cluster/setup_puppeteer.sh`), started by the user.
+- GPU: two short jobs on one A10, under 1 GPU-hour asked in all.
+
+**What gets downloaded, and the terms.**
+
+| Piece | Source, pinned | Size | Terms |
+|---|---|---|---|
+| Puppeteer code | github.com/Seed3D/Puppeteer at `1c0f9fc6` | small | Apache-2.0 |
+| Two helper code folders it links | github.com/ChaoyueSong/Michelangelo, github.com/ChaoyueSong/PartField, at the commits Puppeteer names | small | Michelangelo: GPL-3.0. PartField: NVIDIA licence, non-commercial research and education only |
+| Skeleton model | huggingface.co/Seed3D/Puppeteer at `d83b1b73` | 4.40 GB | Apache-2.0 |
+| Skin-weight model | same | 1.70 GB | Apache-2.0 |
+| Shape encoder (Michelangelo) | huggingface.co/Maikou/Michelangelo at `8a69a699` | 3.93 GB | LGPL-3.0 on its model page; its code says GPL-3.0 |
+| Part features (PartField) | huggingface.co/mikaelaangel/partfield-ckpt at `90b9b1e0` | 1.24 GB | NVIDIA licence, non-commercial research and education only |
+| OPT-350m settings file only, no weights | huggingface.co/facebook/opt-350m at `08ab08cc` | 644 bytes | Meta's OPT licence, non-commercial research only |
+| Fallback skeleton model, only if P0 fails | huggingface.co/Seed3D/Puppeteer at `d83b1b73` | 4.40 GB | Apache-2.0 |
+
+- Puppeteer itself is Apache-2.0, but its skin-weight step runs on PartField, which is for non-commercial research
+  only. That fits this test and a non-commercial page. It is an open point for copies that creators may use in their
+  own videos.
+- The four model files are Python pickles, which can run code when loaded. Each file's sha256 is checked against
+  the one its host lists, and `cluster/pickle_scan.py` lists what each file would import before anything loads it.
+
+**Downloads (2026-12-04; the user: "Yes, go ahead", for the downloads and up to 1 GPU-hour).**
+- `cluster/dl_puppeteer.sh` on a login node: the code at `1c0f9fc6` with Michelangelo at `c88949f2` and PartField at
+  `9bdf4770`, and the four model files. All four sha256 values match the ones their hosts list. The fallback model
+  was not fetched.
+- `cluster/pickle_scan.py` on the four files: Puppeteer's two name only tensors, an ordered dictionary and a settings
+  record. The shape encoder's also names OmegaConf settings classes and the old Python 2 spellings of dict, list and
+  long; PartField's names a yacs settings class. The scanner marks these as outside its short list; none of them can
+  run a command, so the files are loaded as they are.
+- Read in the code before running:
+  - the rigging code and its two helper folders import packages its requirements list leaves out (scikit-image,
+    scipy, matplotlib, psutil, vtk, pytorch-lightning); added to `cluster/setup_puppeteer.sh`;
+  - the skin-weight step also needs the shape encoder, linked as its README says;
+  - PartField's settings file names its model from the repository's top folder, while the demo runs inside
+    `skinning/`; `cluster/run_puppeteer.sbatch` adds a link so that path exists either way;
+  - `--save_render` is left out: it only draws pictures after the rig file is saved.
+
+**The environment (2026-12-04 to 05; started by the user, four runs of `cluster/setup_puppeteer.sh`).**
+- Run 1 stopped at tetgen 0.5.2: no ready-built file for Python 3.10, and its build needs cython and numpy first.
+- Run 2: conda's setuptools 84 has no `pkg_resources`, which torch 2.1.1, lightning 2.2 and flash-attn's installer
+  import. Pinned to 69.5.1.
+- Run 3: flash-attn's installer fetched its ready-built file, then failed moving it between two file systems. The
+  stand-in allowed for above was not possible: the skeleton model's code refuses any other attention routine.
+- Run 4 installed that same ready-built file directly. Every package loads and the rigging code imports.
+- No stand-in was used. The run is Puppeteer's own code, unedited.
+
+### Result (2026-12-05): fails with both skeleton models; the test ends, version 25 stays
+
+Jobs 12853730 and 12853868, one A10, 2 min 48 s and 3 min 37 s (0.11 GPU-hours of the 1 allowed). Scored on the Mac
+with `rerig/prig_checks.py`; numbers in `rerig/out/prig_puppeteer.json` and `prig_puppeteer_bt.json`, pictures in
+`rerig/out/puppeteer_rig_test.png` (git-ignored). The rig files stay on the cluster (`experiments_puppeteer/out`,
+`out_bt`).
+
+| Check | Pass line | First model | Fallback model (run because P0 failed) | Round 2 |
+|---|---|---|---|---|
+| Joints | | 16 | 23 | 22 |
+| P0 skeleton | all hold | **fails** | passes | passes |
+| P1 knees: narrowest girth at 45 degrees | at least 0.80 | **0.565** (9 of 15 cases under) | **0.515** (14 of 35 under) | 0.726 (5 of 40 under) |
+| P1 knees: leg edges past 30% | at most 10% | 5.5% | **10.8%** | 9.3% |
+| P2 head moves | at most 1 mm | 0.0 mm | 0.0 mm | 0.0 mm |
+| P3 chest: nearby body edges past 30% | under 15.1% | 14.2% | 14.6% | 19.4% |
+| P3 chest: centre line's share of the leg's move | under 19.8% | **24.9%** | **47.4%** | 27.1% |
+| P3 chest: the leg itself moves | 4 cm or more | **3.2 cm** | **3.6 cm** | 8.7 cm |
+| P4 seams | within 0.1 mm | 0.0 mm | 0.0 mm | 0.0 mm |
+
+- **First model's skeleton** is a star: three trunk joints, and both hips, both shoulders and the tail all hang from
+  one joint in the middle of the body. Each leg is one bone ending at the body line (7.5 to 10.2 cm up), so three
+  legs have no joint inside the separate leg. The head hangs from the right shoulder joint, so that leg has no
+  joint of its own to swing from. P0 would fail on the head alone; it does not turn on the 1 cm margin.
+- **Fallback model's skeleton** looks like a four-legged rig: spine, neck, head, tail, and legs with joints inside
+  the stubs. It is lopsided: the left hip sits at the side, the right hip on the centre line, which is why the centre
+  line moves 47% as far as that leg.
+- **The skin weights fail with both.** Bending a lower leg joint 45 degrees thins the leg to about half at worst,
+  worse than round 2. When a leg swings, patches of flank skin tear loose. The weights are hard-edged: 67% (first)
+  and 46% (fallback) of the mesh's points follow one joint only, against 1% in round 2, so neighbouring joints blend
+  over a narrow band. Puppeteer's own output step does this: per point it drops every joint under 35% of the
+  strongest one. The weights are not speckled (only 12 and 18 points sit in patches of under 50 points).
+- **The front legs barely swing** (3.2 to 3.6 cm): their top joints sit low, close to where the leg leaves the body.
+- By the stop rule the test ends here. Nothing was adjusted and nothing on the page changed.
+
+**What this does and does not say.**
+- Puppeteer's automatic rig is not a way out for the home cat as it is: it is worse than the hand re-rig on the
+  knees, and the hand re-rig was itself not good enough.
+- It is one mesh, and a hard one: stub legs under a long body. It does not show how Puppeteer does on a cat body
+  with real legs. That was not tested.
+- The skin-weight model file already carries PartField's and the shape encoder's weights (206 and 308 of its 596
+  tensors), so the two helper model files are loaded and then overwritten when the skin step runs.
+
+**Left on the cluster:** model files 15 GB (`models/puppeteer`), the environment 7.4 GB (`env-puppeteer`), the code
+174 MB. Nothing was kept on the Mac beyond the numbers and pictures.
+
+### Creators who agree but will not film: the route (2026-12-05; the user: "I am OK with a generic walk")
+
+The user's decision: a creator who lets their existing videos be used but will not film still gets a copy, and its
+walk may be a borrowed one, not their pet's own. To start after the Puppeteer test, which is now over.
+
+**The route, with what the project already has.**
+1. On a creator's yes: look through their videos for a clip that goes round the pet, or where the pet turns round.
+2. Download the chosen clips. Each download needs the user's approval.
+3. Build the turnable copy from them, the way the Body tab cat was built.
+4. Walking version: version 25's walking body wearing that pet's coat and head, the way versions 19 to 22 put
+   Pikachu's coat and head on it.
+
+**What step 4 means, plainly.** The walk is borrowed, and so is the body under it: the walking version would have
+the home cat's body shape with the creator's cat's coat and head. Only the turnable copy has the pet's own body.
+A walking version on the pet's own body needs a rig for that body, and the two ways tried (the hand re-rig,
+Puppeteer) both failed on the home cat. Whether Puppeteer does better on a body with real legs is untested.
+
+**The user's answer (2026-12-05, "Yes, good enough"):** a walking version on the home cat's body, in the creator's
+cat's coat and head, is acceptable.
+
+**Dogs.** Three of the twelve creators have dogs. Version 25's walking body is a cat, so step 4 does not cover them.
+
+**Changed by the user (2026-12-05, "no do not wait for yes, just start, do not release to public"):** the work
+starts on the creators' existing public videos without waiting for their answer, and what comes of it stays
+private. How that is kept:
+- Nothing made from a creator's videos goes on the page, into the public mirror, or into any shared link, until that
+  creator has said yes and the user has said to publish.
+- Clips, frames and copies stay on the cluster. Creators are not named in this record or in the mirror; the private
+  reports file holds the names.
+- People who appear in a clip are not used or shown; only the pet is cut out.
+- If a creator says no, their clips and the copy made from them are deleted, as the message to them promised.
+- Each download and each GPU run still needs the user's approval, with the clip, its source and its size named.
+
+**Where it stood before that.** No creator had replied (checked 2026-12-05 00:14 EST, 13:14 in China, three hours
+after the messages). Until this change, nothing of theirs was to be used or downloaded before a yes. Puppeteer is not part of this route, so its
+non-commercial helper code does not touch what creators would get.
+
+
+### The creators' existing videos: screen and pilot plan (2026-12-05; checks and stop rule written before any download)
+
+Creators are numbered 1 to 12 as in the private reports file, which also holds the video ids. No creator had
+replied when this was written (checked 00:20 EST).
+
+**Screen (nothing downloaded, nothing played).** The nine cat creators' 60 newest videos each, 540 in all.
+- **How:** Bilibili's own preview thumbnails (one every 5 to 8 s) were measured in the browser for stretches filmed
+  in one place with movement; the top 4 to 18 stretches per creator were then looked at as thumbnail strips.
+- **Wanted:** one unbroken stretch with the whole cat, legs included, seen from several sides. The Body tab clip
+  was 12 s of 1080p (366 frames, 76 kept).
+- **Limits:** thumbnails 5 to 8 s apart do not show cuts, and only the newest 60 videos of each creator were
+  measured. The three dog creators were not screened.
+
+| Creator | What the newest 60 are | Usable stretches seen |
+|---|---|---|
+| 1 | Close-ups, the cat sitting facing the camera | 3 (tile floor: back, side, front; two from above) |
+| 2 | 59 of 60 are clips of a cat-simulator video game | none; older videos not screened |
+| 3 | AI-made film scenes; a cat sitting at a table facing the camera | none |
+| 4 | Close-ups on a sofa | none |
+| 5 | The cat walking and standing in the flat, filmed whole | 3; the best is 98 s on a sofa back: front, right side, rear quarter, from above |
+| 6 | Upright compilations, a cut every few seconds | short whole-body shots only |
+| 7 | The cat lying on or beside its owner | none |
+| 8 | The cat on floor mats, whole body, many cuts, upright | 2 |
+| 9 | Two cats in a living room, filmed whole | 2; the best is 85 s on a low table: both sides, front, back |
+
+Reading: 4 of 9 cat creators have a stretch that looks usable, 2 of them clearly (5 and 9). This is better than the
+8-video look of 2026-12-04 suggested.
+
+**What a new video needs that the Body tab cat did not.** The Body tab cat was trained on footage its authors had
+already prepared (outlines, image motion, depth, first-guess cameras, features). A creator's clip has to be prepared
+here, and none of those tools is installed. Lab4D's own preparation script is used, with one change.
+
+| Step | Tool | Source | Size | Terms |
+|---|---|---|---|---|
+| Outlines | SAM 2, prompted with one box on the first frame | already on the cluster | 0 | Apache-2.0 |
+| Image motion | VCN (`vcn_rob.pth`) | Lab4D's Dropbox link | 134,105,927 B | code MIT; file's terms not stated |
+| Depth | ZoeDepth (`ZoeD_M12_NK.pt`); code ZoeDepth @ d87f17b2, MiDaS @ 45459771 | GitHub releases | 1,448,574,259 B | MIT |
+| First-guess cameras | DensePose CSE for animals (`model_final_6d69b7.pkl`) | dl.fbaipublicfiles.com | 328,240,103 B | code Apache-2.0; file's terms not stated |
+| | its nine mesh tables (`phi_*_256.pkl`) | dl.fbaipublicfiles.com | 92,810,448 B | not stated |
+| | Lab4D's viewpoint network (`quad.pth`) | Lab4D's Dropbox link | 53,034,019 B | not stated |
+| | `resnet18-f37072fd.pth` | download.pytorch.org | 46,830,571 B | BSD-3 |
+| | code: detectron2 @ 4e447553 (Lab4D's pin) | GitHub | code only | Apache-2.0 |
+| Features | DINOv2 ViT-S/14 (`dinov2_vits14_pretrain.pth`) and its code | dl.fbaipublicfiles.com, GitHub | 88,283,115 B | Apache-2.0 |
+
+Total 2,191,878,442 bytes (2.19 GB). Files whose terms are not stated are treated as non-commercial research, as
+the Body tab footage is.
+- **The change:** Lab4D makes outlines with Track-Anything (Grounding DINO, SAM, XMem), about 3.5 GB of further
+  models. SAM 2 is already on the cluster and does the same job from one box, so it is used instead. The outlines
+  are checked in V1 below.
+- **Not needed:** MiDaS's own weights (1.44 GB). ZoeDepth's settings for use (`"use_pretrained_midas": false`) load
+  only its own file.
+- **Environment:** a separate one (`env-prep`), because ZoeDepth needs timm 0.6.7 and detectron2 at Lab4D's pin
+  needs Pillow below 10, while the training environment has timm 1.0.9 and Pillow 12. It installs third-party code,
+  so the user starts it (`setup_prep.sh`).
+
+**Pilot: two cats, one after the other.**
+- **First:** creator 5's sofa clip (video 235 s; 1080p video-only stream 50,025,344 B).
+- **Second, only if the first passes:** creator 9's table clip (video 346 s; 62,328,358 B).
+- **Download path:** the stream is fetched in the user's signed-in browser (the cluster has no login and the
+  user's cookies are not put into scripts), passes through the Mac, goes to the cluster and is deleted from the Mac.
+- **Recipe:** as the Body tab cat: one clip, `fg-skel`, `--fg_motion skel-quad`, 256 px crops, 120 rounds, the
+  middle quarter's colour held back.
+
+**Checks, fixed now.**
+- **V0, the clip:** inside the chosen stretch there is an unbroken part (no cut) of at least 10 s in which Lab4D's
+  own motion filter keeps at least 60 frames, and the cat's box is at least 200 px on its longer side in the median
+  kept frame.
+- **V1, the preparation:** on a sheet of 16 evenly spaced kept frames the outline covers the cat and not the hand
+  or person (my judgement, labelled as that); the outline's area changes by more than a factor of 2 between
+  consecutive kept frames in at most 5% of pairs; the first-guess cameras span at least 90 degrees round the cat.
+- **V2, the look test, C1's rule unchanged:** on the held-back frames the copy beats the nearest used frame in time
+  on both LPIPS and outline overlap. The identity check is reported with its own validity check, without a rule.
+- **V3, the body:** outline overlap on the frames it was given has a median of at least 0.85 (the Body tab cat:
+  0.945); and on a turntable, by eye, four separate legs and nothing torn or fused (my judgement, labelled as that).
+
+**Stop rule.**
+- V0 fails: one other stretch of the same creator is tried; if that fails too, that creator is dropped.
+- V1 fails: one repair of the outlines (a new box); if it still fails, stop.
+- V2 or V3 fails on the first cat: no second cat, no repair runs; the result is reported and the route stops there.
+- Whatever the result, nothing is shown outside this session: no page, no mirror, no shared link.
+
+**Cost.** GPU, one A10: preparation about 0.3 hours per clip, a 4-round trial 0.2, training about 5.5 to 6, scoring
+and export about 0.5: about 7 hours per cat, 14 for both. Asked of the user: at most 14 GPU-hours, the second 7
+only if the first cat passes. Disk: about 2.2 GB of tools, 6 GB for the environment, under 0.2 GB of video.
+
+**Approved by the user (2026-12-05, "Yes, approve"):** the two clip downloads, the 2.19 GB of preparation tools,
+and at most 14 GPU-hours, the second 7 only if the first cat passes. The environment build is the user's to start.
+
+**Not covered by the pilot.** The walking version (version 25's body in that cat's coat and head) comes after a
+pass and is planned then. The three dog creators need the dog method's own preparation and are not started.
+
+### Pilot, day 1: tools and clips fetched, and the first creator's yes (2026-12-05)
+
+**Preparation tools (`cluster/dl_prep.sh`, ended `DL_DONE`).** All 15 files arrived at the exact sizes their hosts
+had reported, 2,191,878,442 B in all, in `models/prep/`; the code is at the four pinned commits. sha256, for the
+record: `vcn_rob.pth` a7a399e8…a1c7e, `quad.pth` c31cd04f…54bb6, `model_final_6d69b7.pkl` 9d85ea73…9e5de,
+`ZoeD_M12_NK.pt` 5d26daa1…f9813, `dinov2_vits14_pretrain.pth` b938bf1b…60cd9, `resnet18-f37072fd.pth`
+f37072fd…e07ec (the full values are in `logs/dl_prep.log` on the cluster).
+- **What the files would import when loaded** (`cluster/pickle_scan.py`, which now reads plain pickles of any size
+  to the end): only tensors, arrays and ordered dictionaries, with one flag. The nine `phi_*_256.pkl` files name
+  `scipy.sparse.csc.csc_matrix`, a sparse-matrix data class. I judge that harmless (it runs no code of the file's
+  own), and it means scipy's old module path has to exist in the environment.
+
+**The two clips.** The 1080p video-only streams of creator 5's sofa video (50,025,344 B, sha256 0c2a0b08…bdfa8d)
+and creator 9's table video (62,328,358 B, sha256 78b6a987…681d6a).
+- **How:** in the user's signed-in browser, in 4 MB range requests (the video host refuses a plain download), each
+  piece checked for its length and position. The browser would not save a file on a scripted click, so the user
+  clicked the save link themselves.
+- **Where:** `data/creators/c05/raw/a.m4s` and `c09/raw/a.m4s` on the cluster, in a folder only the user's account
+  can open; the hashes there match the ones computed in the browser. Every copy on the Mac is deleted.
+- A route through a receiver on the Mac was dropped: it made the browser ask for local-network access, which is the
+  user's to grant, and the user was told to block it.
+
+**The environment (`cluster/setup_prep.sh`) is not built yet:** it installs third-party code, so the user starts
+it. Until then nothing can be prepared: V0's motion filter needs it and a GPU.
+
+**Creator 7 said yes (their reply at 06:11 EST; the user: "can we send him the checklist").**
+- **What they said:** either way is fine; the existing videos may be used freely ("use them as you like"); they
+  can film only on a Thursday, their day off from night shifts; and they asked to swap contact details.
+- **What their existing videos allow:** nothing yet. In the screen above, creator 7's newest 60 show the cat lying
+  on or beside its owner with the owner's face in frame, so their copy waits for the new footage.
+- **What was sent back (13:33 and 13:34 UTC, two private messages from the user's account):** thanks, Thursday is
+  fine, and the Chinese shot list as pasted text.
+  - The user asked for it shorter ("make a bit shorter"), then approved the short text ("Send it"): 575 characters
+    in two messages, down from 1,018 in three.
+  - Left out of the short text: the name to put on the copy, the note that extra passes are welcome, and the
+    separate set-up steps for shot 1, which are folded into shot 1's line.
+  - Contact details: the user chose to stay on Bilibili's messages, and the reply says so. No contact was given.
+- Bilibili's record shows both messages as sent, the second with one trailing line break the message box added.
+- **Owed to creator 7:** a copy once footage arrives. The other 11 had not replied at 08:34 EST.
+
+**V0, first half: both clips have an unbroken part** (`cluster/find_cuts.py`, on the CPU; a cut is a frame whose
+change from the one before is large in itself and at least 4 times the change of the frames round it).
+- **Creator 5:** the whole chosen stretch, 52 to 150 s, is one take: no cut in 2,940 frames.
+- **Creator 9:** four cuts in 175 to 260 s. The longest unbroken part is 211.3 to 244.1 s (32.9 s); the others are
+  19.3, 15.9 and 13.6 s.
+- **By eye, on a sheet of one small picture every 2 s** (my judgement):
+  - Creator 5: the cat from the front (56 to 80 s), turning, from its right side (88 to 112 s), from the rear
+    quarter (114 to 124 s). Its left side is never seen. The owner's forearm lies in the lower right of the frame
+    from about 70 s on without covering the cat. A hand is on the cat at 52 to 55 s and 126 to 134 s.
+  - Creator 9: the cat sitting, turning and standing on the table. A person's hands and a treat are at the right
+    edge, and a second cat's back at the lower left edge in the first seconds.
+- **Parts to use:** creator 5, 56 to 125 s (69 s, the hand-on-cat seconds left out); creator 9, 211.4 to 244.0 s.
+- V0's second half (frames the motion filter keeps, the cat's size) needs the environment and a GPU.
+
+**Fixed before the preparation runs** (`cluster/run_prep.sbatch`, `prep_clip.py`, `prep_outline.py`):
+- **Boxes on each part's first frame,** placed by eye on a half-size copy, in full-frame pixels: creator 5
+  `490,0,1100,890`; creator 9 `810,56,1380,874`.
+- **Frame limit.** Lab4D's motion filter stops at 500 kept frames. If it stops more than 30 raw frames before the
+  end of the part, the raw frames are thinned to 15 a second and the filter is run once more.
+- **Outlines.** SAM 2 (small) follows the box through the kept frames. Kept: the largest connected piece and any
+  piece at least a tenth of its size. The cat counts as not found in a frame when the outline is under 0.05% of
+  the frame; a pair with such a frame counts as a jump of more than 2 times.
+- **V1's camera span, defined:** the largest angle between the directions any two kept frames see the cat from, in
+  the cat's own frame, after a 5-frame running median. By this measure the Body tab cat's cameras span 145 degrees.
+- **Two stages,** so that the look at the 16-frame outline sheet (V1, by eye) falls before the longer stage:
+  a = frames, motion filter, outlines; b = flow, depth, crops, cameras, config, features.
+- **Changes from Lab4D's own script, besides SAM 2:** frames are cut from the part by ffmpeg at high JPEG quality
+  (Lab4D saves the whole file at its library's default quality); the feature step runs in the job's own process
+  (Lab4D starts new processes and swallows their errors).
+- **Run so far, without a GPU:** the scripts' syntax, the camera-span step on the Body tab cat, the guard that
+  refuses any name but a creator's clip, and SAM 2's import. Stages a and b have not run.
+
+**The environment is built (2026-12-05, started by the user at 09:00 EST, done in 9.5 minutes, 6.1 GB).**
+`env-prep`: torch 2.4.1 for CUDA 12.1, timm 0.6.12, Pillow 9.5.0, numpy 1.26.4, detectron2 from Lab4D's pinned
+folder, Lab4D's small CUDA extension.
+- **Its self-test: five of six steps passed** (the flow model's file and code, the depth model run on a blank
+  picture, the feature model run once, the animal pose model and viewpoint network built and loaded, and the
+  camera code's imports).
+- **One failed, and my check before the build had missed it:** Lab4D's crop code imports a utility file from
+  Lab4D's main package, and that package's top imports the whole training side, which wants a module (`pysdf`)
+  that `env-prep` does not have.
+- **Fixed without installing anything:** the package top only attaches profiling labels, so `prep_clip.py` and
+  `test_prep.sh` now put an empty stand-in in its place that points at the same folder. With it, all ten
+  preparation modules import in `env-prep` (checked on the CPU). Lab4D's files are unchanged.
+- **Self-test rerun with the stand-in: all six steps pass** (`PREP_TEST_DONE`).
+- The build log's line "MISSING quaternion" is a wrong name in my import check, not a missing part: Lab4D's
+  compiled extension is called `_quaternion`, it is installed, and it loads once torch is loaded.
+- **Stage a for creator 5 was submitted at 09:16 EST** (job 12870179): 56 to 125 s, box `490,0,1100,890`.
+
+### Pilot, creator 5: V0 passed, and V1's outline half (2026-12-05)
+
+Stage a (job 12870179, one A10, 7 minutes = 0.12 GPU-hours), on 56 to 125 s of creator 5's clip.
+
+| Check | Rule | Result |
+|---|---|---|
+| V0, unbroken part | at least 10 s without a cut | 98 s in one take; 69 s of it used |
+| V0, frames the motion filter keeps | at least 60 | **193** of 2,070 (the filter's limit of 500 was not reached) |
+| V0, the cat's size in the median kept frame | box at least 200 px on its longer side | **1,172 px** |
+| V1, outline steadiness | area changes over 2 times in at most 5% of consecutive pairs | **0.0%**; the largest change is 1.2 times |
+| V1, outline by eye on 16 evenly spaced frames | covers the cat, not the hand or person | **yes** (my judgement) |
+
+- **V0 passes.**
+- **The 16-frame sheet:** on every frame the outline follows the body, legs, ears and tail and leaves out the
+  owner's hand and forearm and the sofa. The cat was found in all 193 frames.
+- **A limit seen on the sheet, not an outline error:** in about the last 40 kept frames (115 to 125 s) the cat is
+  so close that the frame edge cuts off part of its body.
+- The cat fills a quarter of the frame in the median kept frame.
+- V1's last part, the camera span, comes from stage b (job 12870445, submitted 09:27 EST).
+
+**Stage b (job 12870445, 29 minutes = 0.49 GPU-hours): complete, and V1 passes.**
+- Every file the Body tab cat's prepared folder has was made for creator 5's clip: flow at 1, 2, 4 and 8 frames
+  apart, depth, crops, two sets of cameras, the config, and both kinds of features, for 193 frames.
+- **V1, camera span: 148 degrees** (rule: at least 90; the Body tab cat: 145). With the steady outline and the
+  sheet looked at by eye, **V1 passes.**
+- **Time so far: 0.61 GPU-hours for the preparation,** against 0.3 estimated. The flow step alone took 15 minutes:
+  193 frames is two and a half times the Body tab cat's 76.
+- **A wrong number in the cost above:** the 4-round trial was put at 0.2 GPU-hours. The Body tab cat's trial took
+  34 minutes (0.57), and its full run 5 hours 32 minutes. With the preparation, a cat is nearer 7.5 hours than 7.
+- **The trial was submitted at 09:58 EST** (job 12871387, `cluster/run_cat_creator.sbatch c05 4`: the Body tab
+  cat's job with only the names changed). The held-back block, by C1's rule, is kept frames 72 to 119 of 193.
+
+**The 4-round trial (job 12871387, 43 minutes = 0.72 GPU-hours): trained, then my scoring script failed.**
+- **Training ran:** four rounds at about 135 s each, colour held back on 48 of 193 frames, model saved.
+- **Scoring ran out of GPU memory.** `cluster/cat_eval.py` scored all frames of a set in one batch: fine for the Body
+  tab cat's 76 frames, too much for this clip's 144 used frames on a 22 GB card. That is a fault in my script, not
+  a failed check: no score was produced.
+- **Fix:** the picture score (LPIPS) is now computed 16 frames at a time. It is a per-frame score, so the batches
+  change no number.
+- **Rerun without training** (`run_cat_creator.sbatch c05 4 score`, job 12888698), and **the full 120-round run
+  submitted with it** (job 12888700, both at 21:23 EST). The trial's renders are the identity check's floor, as
+  for the Body tab cat, so the full run needs them only at its end.
+- **GPU time for creator 5 so far: 1.33 hours** (preparation 0.61, trial 0.72). Expected in all: about 7.3, with
+  the rescoring at about 0.6 and the full run at about 5.4 (120 rounds at 135 s, then scoring).
+- The session's watch on the job dropped with the Mac's network between 10 and 21 h; nothing ran in that time
+  except the job itself, which had ended at 10:41.
+
+**The trial rescored (job 12888698, 38 minutes = 0.63 GPU-hours): the fix holds.** Scores, the held-back sheet,
+the identity report and a turntable were all written. The trial is only the identity check's floor and has no rule
+of its own; its numbers, for the record:
+
+| 4-round trial, held-back frames (48) | Copy | Nearest used frame |
+|---|---|---|
+| Outline overlap | 0.691 | 0.760 |
+| LPIPS (lower is better) | 0.475 | 0.292 |
+
+- **Identity check, validity half:** the real held-back frames are accepted as this cat 48 of 48 times (median
+  similarity 0.748; the threshold, the 99th percentile of 2,366 other cats, is 0.301). So the check can tell this
+  cat from other cats.
+- **Floor:** the trial's renders are accepted 3 of 48 times (median 0.242).
+- **The held-back block turns little:** the camera is a median 6.7 degrees (at most 18.0) from the nearest used
+  frame. For the Body tab cat it was 43.1 degrees. So the nearest used frame is a much stronger opponent here
+  than it was there, and V2 is a harder test on this clip. The rule stands as written.
+- The full run was at round 105 of 120 at 01:30 EST on 2026-12-06, at about 138 s a round.
+
+### Pilot, creator 5: V2 and V3 passed (2026-12-06, 02:40 EST)
+
+Full run: job 12888700, 120 rounds, 5 hours 19 minutes (5.32 GPU-hours), `experiments_cat/cat-c05/fg-skel-heldout-r120`.
+
+**V2, the look test (C1's rule): passes.** On the 48 held-back frames, whose colour the copy never saw:
+
+| | Copy | Nearest used frame | Rule |
+|---|---|---|---|
+| Outline overlap | **0.973** | 0.760 | copy higher |
+| LPIPS (lower is better) | **0.255** | 0.292 | copy lower |
+
+- Frame by frame, the copy wins on outline overlap in 48 of 48 and on LPIPS in 38 of 48.
+- The held-back block turns little (median 4.5 degrees from the nearest used frame, at most 12.1), so the opponent
+  was strong, and the LPIPS margin is small (0.038; the Body tab cat's was 0.090).
+- For context, on the 144 frames whose colour it was given: overlap 0.966, LPIPS 0.247.
+
+**Identity check (no rule; valid):**
+- Real held-back frames are accepted as this cat 48 of 48 times (median similarity 0.748; threshold 0.301, the
+  99th percentile of 2,366 other cats).
+- The copy's held-back renders: **48 of 48** (median 0.727). On the given frames: 144 of 144 (0.623).
+- The 4-round trial's renders: 3 of 48 (0.242). So the check separates a good copy from a rough one.
+
+**V3, the body: passes** (the second half is my judgement).
+- **Outline overlap on the 144 given frames: median 0.968** (rule: at least 0.85), lowest 0.937.
+  The same code gives the Body tab cat 0.973. The 0.945 quoted in the rule was that cat's photo-coat check, a
+  different measure.
+- **Turntable, 16 views by eye:** four separate legs from both sides, a recognisable face from the front, and
+  nothing torn. I judge that a pass.
+- **What the turntable shows that the numbers do not:**
+  - The cat's left side, which the clip never shows, has an invented coat: a smeared grey-green flank in place of
+    calico patches. The right side and the face are clean.
+  - From behind, the tail is a broad flat band.
+  - The render is 256 px, so fine detail on the legs cannot be judged.
+
+**GPU time, creator 5: 7.27 hours** (preparation 0.61, trial 0.72, its rescoring 0.63, full run 5.32, a 14-second
+cancelled job). 6.73 of the approved 14 are left.
+
+**By the stop rule the second cat may go ahead.** Before its long run, its cost is estimated from its frame
+count after stage a; if the total would pass 14 GPU-hours, the user is asked first.
+
+**Brought to the Mac:** only the copy's own turntable and a 16-view sheet of it, in the private `reports` folder
+(ignored by git), for the user to see. No frame of the creator's video is on the Mac.
+
+### Pilot, creator 9: V0 passed, V1's outline half, and how the rest is kept under the cap (2026-12-06)
+
+Stage a (job 12896422, 7 minutes = 0.12 GPU-hours), on 211.4 to 244.0 s of creator 9's clip.
+
+| Check | Rule | Result |
+|---|---|---|
+| V0, unbroken part | at least 10 s without a cut | 32.9 s; 32.6 s used |
+| V0, frames the motion filter keeps | at least 60 | **186** of 978 |
+| V0, the cat's size in the median kept frame | at least 200 px | **787 px** |
+| V1, outline steadiness | over 2 times in at most 5% of pairs | **0.0%**; the largest change is 1.17 times |
+| V1, outline by eye on 16 frames | covers the cat, not the hand or person | **yes** (my judgement) |
+
+- **The 16-frame sheet:** the outline covers the tabby on every frame and leaves out the person's hands and the
+  treat (also where the treat touches its mouth), the puzzle mats under its feet, and the second cat at the lower
+  left. A person's face is in the corner of some frames; it is outside the outline and is not used.
+
+**Budget.** Used before creator 9: 7.27 GPU-hours; with stage a, 7.39; 6.61 left. With 186 frames creator 9 would
+cost what creator 5 did after stage a (6.6 hours), which is the whole remainder. So, to stay under 14 without
+changing any check that has a rule:
+- **The trial is trained but not scored for now** (`run_cat_creator.sbatch c09 4 train`). It keeps its use as a
+  smoke test before the long run. Its scoring, which only gives the identity check its floor and has no rule,
+  costs about 0.6 hours and waits for the user's word.
+- **Chained jobs, each starting only if the one before succeeds,** with limits that add up to less than the
+  remainder: stage b 12896618 (limit 40 minutes), trial training 12896619 (20 minutes), full run 12896620
+  (5 hours 35 minutes). At their limits the total would be 13.97 GPU-hours.
+- **Risk taken:** creator 5's full run took 5 hours 19 minutes, so the full run has 16 minutes to spare. If it is
+  cut off, that would be during scoring, after the model is saved; the scoring would then need about 0.6 hours
+  more, which would also wait for the user's word.
+
+### Pilot, creator 9: V1 passed, trial trained, full run started (2026-12-06, 03:35 EST)
+
+- **Stage b (job 12896618, 27 minutes 29 s = 0.46 GPU-hours):** all priors written for 186 frames. **V1, cameras:
+  the first-guess cameras span 174 degrees round the cat** (rule: at least 90; creator 5 had 148, the Body tab cat
+  145). With the outline half above, **V1 passes.**
+- **Trial training (job 12896619, 12 minutes 55 s = 0.22 GPU-hours):** four rounds of about 135 s each, no fault;
+  colour held back on frames 69 to 115 of the 186 (47 frames, raw ids 247 to 462). Not scored (see the budget above).
+- **Full run (job 12896620):** started 03:31:34 EST with a limit of 5 hours 35 minutes, so it ends by 09:06 EST.
+- **GPU time so far:** 7.39 + 0.46 + 0.22 = 8.06 hours; 5.94 left. The full run's limit is 5.58, so the pilot ends
+  at 13.65 hours at most.
+- **Trial scoring allowed (2026-12-06, 08:25 EST).** Asked "Allow up to 0.3 GPU-hours past the 14-hour cap to
+  score creator 9's trial?", the user answered "Yes, allow it". Submitted as job 12903569 with a limit of 39
+  minutes, so that with the full run at its own limit the pilot ends at 14.29 GPU-hours at most. It runs beside the
+  full run (its own GPU, its own folders). The part that matters, the trial's renders of the held-back frames,
+  is written before the trial's identity check and turntable, so a cut-off at the limit would lose only those.
+- **Full run at 08:25 EST:** in its last round after 4 hours 54 minutes. Creator 5's scoring took 38 minutes after
+  training, so this run may reach its limit during the turntable, its last step.
+
+### Pilot, creator 9: V2 passed, V3 passed on the number and failed by eye (tail lost); pilot over (read 2026-12-07)
+
+Full run: job 12896620, 120 rounds, 5 hours 9 minutes (5.16 GPU-hours), ended 2026-12-06 08:40 EST,
+`experiments_cat/cat-c09/fg-skel-heldout-r120`. Trial scoring: job 12903569, 38 minutes 47 s (0.65 GPU-hours).
+
+**V2, the look test (C1's rule): passes.** On the 47 held-back frames, whose colour the copy never saw:
+
+| | Copy | Nearest used frame | Rule |
+|---|---|---|---|
+| Outline overlap | **0.934** | 0.613 | copy higher |
+| LPIPS (lower is better) | **0.295** | 0.332 | copy lower |
+
+- Frame by frame, the copy wins on outline overlap in 47 of 47 and on LPIPS in 39 of 47.
+- This was a harder test than creator 5's: the held-back block turns a median 6.7 degrees from the nearest used
+  frame and up to 48.5; 19 of the 47 frames are turned more than 20 degrees. On those 19 the copy scores overlap
+  0.910 and LPIPS 0.318 against the nearest used frame's 0.577 and 0.378.
+- For context, on the 138 frames whose colour it was given: overlap 0.915, LPIPS 0.280.
+
+**Identity check (no rule; valid):**
+- Real held-back frames are accepted as this cat 47 of 47 times (median similarity 0.782; threshold 0.368, the
+  99th percentile of 2,366 other cats).
+- The copy's held-back renders: **47 of 47** (median 0.581, lowest 0.431).
+- The 4-round trial's held-back renders: **0 of 47** (median 0.160). So the check separates a good copy from a
+  rough one. (The full run's own file says "informative: None" because the trial was scored after it; the trial's
+  numbers are in the trial's folder, with the same threshold.)
+- On the given frames the copy is accepted only 104 of 138 times (median 0.497). All 34 rejected frames lie in
+  the stretches where the cat is filmed from behind (kept frames 9 to 11, 18 to 31 and 48 to 67).
+
+**V3, the body: the number passes, the look by eye does not** (the second half is my judgement).
+- **Outline overlap on the 138 given frames: median 0.933** (rule: at least 0.85). Lowest 0.745; 13% of the frames
+  are under 0.85, all in the same from-behind stretches (kept frames 18 to 28 and 49 to 56, overlap 0.74 to 0.84).
+- **Turntable, 16 views by eye: fails "nothing torn or fused".**
+  - **The tail is gone.** In every view a small dark scrap floats behind the body where the tail starts, and
+    there is no tail. A sheet of given frames (real, copy, and the two outlines laid over each other) shows the
+    same in training views: the real tail, raised or curled, is outside the copy's outline in every frame looked at.
+  - **From behind the body is a rounded lump** with the legs clumped under it and streaks hanging off them.
+  - From the front and from the side seen most, it holds: four separate legs with white paws, a recognisable face,
+    white chest and muzzle.
+  - Coat: the body's tabby stripes are blurred to plain grey; the less-filmed side is a washed-out beige. 256 px.
+- **Likely cause (not tested):** in this clip the tail waves the whole time (up, curled, down) and the cat is seen
+  from behind for only about 25 frames, while creator 5's cat kept its tail still. A thin part that moves, seen in
+  few frames, is not recovered.
+
+**Result of the pilot.** One of two cats passed all four checks (creator 5). The second (creator 9) passed V0, V1,
+V2 and the number half of V3, and failed V3 by eye on the tail. So a creator's existing video can give a turnable
+copy, but not dependably: it needs the cat seen from round about, including from behind, and a tail that is not
+waving. The pilot is over; nothing further is queued.
+
+**GPU time.** Creator 9: 6.59 hours (stage a 0.12, stage b 0.46, trial training 0.22, full run 5.16, trial scoring
+0.65). **Pilot total: 13.86 hours**, under the approved 14; the extra 0.3 the user allowed was not needed.
+
+**Brought to the Mac:** only the copy's own turntable and a 16-view sheet of it, in the private `reports` folder
+(ignored by git), for the user to see. The held-back sheet and the fit sheet, which contain frames of the
+creator's video, were looked at in passing and deleted from the Mac; they stay on the cluster
+(`data/creators/c09/check/`).
+
+### Next: creator 7's footage. Plan and checks, written before any footage (2026-12-07)
+
+**Decision.** Asked what the next GPU time should go to, the user chose "Creator 7's footage" (2026-12-07) over a
+walking version of creator 5's cat. Creator 7 is the only creator who has said yes, and a copy is owed to them.
+They film on Thursday 2026-12-10 and wrote that their floor may be shorter than the 3 m the walking shot asks for.
+This choice is a direction, not yet an approval of GPU time: the hours are asked for when the footage is in hand.
+
+**What the footage should be** (the shot list sent on 2026-12-05): shot 1, walking past a fixed phone (for a
+walking version); shot 2, two slow circles round the standing cat, one level and one from higher (for the
+turnable copy); shot 3, following it from each side.
+
+**Getting it.** The creator sends a net-disk link in a Bilibili message. The download needs the user's approval
+with the file names, the source and the sizes named, and a net disk needs the user's own sign-in. Files go to the
+cluster (`data/creators/c07/raw/`); a Mac copy only in passing, deleted after upload. People in frame are not
+used or shown.
+
+**Turnable copy: same four checks, same rules, same tools** (V0 clip, V1 preparation, V2 look on held-back frames,
+V3 body), on the level circle of shot 2. Changes, all made because of what the pilot showed:
+- **The trial is trained and scored before the full run starts,** so the identity check has its floor in the
+  same file.
+- **Coverage round the cat is reported at V1** (new line in `prep_clip.py cameras`): kept frames per 45-degree
+  sector of the circle the camera travels on. No rule; a full circle should fill 8 of 8. On the pilot cats it
+  reads 4 of 8 (creator 5: [83, 14, 2, 3, 0, 0, 54, 37]) and 5 of 8 (creator 9: [63, 16, 0, 2, 4, 9, 6, 86]), so
+  neither was filmed from all round, and it does not tell the pass from the fail.
+- **A fit sheet is made with V3** (new `tools/fit_sheet.py`): the stretches of given frames under 0.85 overlap, the
+  share of the real outline the copy leaves out, and 8 frames as real / copy / outlines laid over each other.
+  No rule; it is there so that a lost part is seen at once. Creator 5: no stretch under 0.85, 1.0% of the outline
+  left out (median). Creator 9: two stretches under 0.85 (kept frames 18 to 27 and 49 to 56), 3.6% left out.
+- **V3 by eye keeps its rule** (four separate legs, nothing torn or fused). A missing tail fails it, as it did
+  for creator 9.
+
+**Stop rule.** V0 fails on the level circle: try the higher circle once, then stop. V1 fails: one outline repair,
+then stop. V2 or V3 fails: reported as it is; a second try (the other circle, or both circles together) only on
+the user's word. Whatever the result, nothing is sent to the creator or shown anywhere until the user has seen it
+and approved the message.
+
+**Cost to ask for:** one cat took 6.6 to 7.3 GPU-hours in the pilot. A 30-second circle should keep about as many
+frames. The filter's cap is 500; if it keeps over about 250, the clip is thinned first by taking frames at a
+lower rate (not yet in `run_prep.sbatch`, which so far thins only at the cap). Ask for 8 GPU-hours.
+
+**Not in this run:** the walking version. It is planned only after the turnable copy passes; shot 1 then gives
+stride length and timing, from however many steps the room allows.
+- **Tip sent to creator 7 (2026-12-07, 00:45 EST), on the user's "Send it":** a floor shorter than 3 m is fine,
+  and if space is tight the circle shot comes first, with the part behind the cat not left out; the walking shot
+  is whatever they get. The text is in the private reports file.
+
+### The user's own cat (2026-12-07)
+
+- The user wrote: "I can actually take video of my own cat but I don't want to follow strict protocols." So no shot
+  list: they film casually, with one tip (walk slowly all the way round the cat once, back and tail included).
+  Own cat, so no creator's consent is needed; whether its copy is ever shown is the user's call.
+- **GPU time approved:** asked "Allow about 8 GPU-hours for your cat's copy once the video is in?", the user
+  answered "Yes, allow it". This is separate from creator 7's footage, which still needs its own approval.
+- Same checks as the pilot (V0 to V3, trial scored before the full run, coverage and fit sheet reported), run on the
+  stretch of the circle walk. If V0 or V3 fails because a part was not filmed, I say what is missing in one line.
+- Clips reach the Mac by AirDrop or a folder the user names; they go to the cluster (`data/own/`) and the Mac copy
+  is deleted.
+- **Ready for phone clips (2026-12-07):** `run_prep.sbatch` now takes another clip (`CLIPDIR=data/own`,
+  `CLIP=data/own/raw/FILE`, cat name `c00`), turns phone clips upright, scales so the long side is at most 1920
+  (the creators' clips were 1920x1080), and tone-maps HDR clips (HLG or PQ, as iPhones record by default) to
+  ordinary colour. Tried on the cluster on made-up 4K HLG clips, landscape and rotated, and on creator 5's clip:
+  right sizes, no errors. Whether the tone-mapped coat colours look right can only be seen on the real clip.
+  `data/own/` is made, readable only by the user's account.
+
+### The user's own cat: the clip and the part chosen (2026-12-07, 23:30 EST)
+
+- **Clip:** one iPhone video, `IMG_7068.MOV`, 199,709,043 bytes, sha256 8ff295e1...3cab2d9, 64.9 s, HEVC 10-bit
+  HDR (HLG), 1920x1080 with a -90 degree rotation (portrait), 59.94 fps. Copied to `data/own/raw/` (same sha256);
+  the Mac copy was moved to the Trash (recoverable), not deleted.
+- **The cat:** a long-haired brown tabby with white chest, belly and paws, and a big plume tail it holds up and
+  waves. The tone-mapped frames look natural (white walls, beige carpet, blue duvet).
+- **What the clip shows (one frame every 2 s, by eye):** 0-6 s sitting on a bed, front and left; 8-14 s close-ups
+  (the body fills or overflows the frame); 16-18 s and 28-36 s a hand petting it; 19-27 s standing on the bed seen
+  from behind and the left, tail up; 36-38 s jumping off; 38-53 s on the carpet in left profile, a bin in front of
+  its chest and front legs for about 10 s; 53-58 s turning to the camera, walking up to it and sitting facing it;
+  58-65 s close-ups again. No circle round the cat; the right side is barely seen.
+- **Part chosen: 20.0 to 58.5 s**, one unbroken take, the widest spread of views available (behind, left, front).
+  Risks accepted: the hand on its back at 28-36 s, the jump at 36-38 s, the bin at 42-52 s, and the bed edge over
+  its paws at 56-58 s, all of which cut into the outline; the tail runs off the frame edge in some bed frames.
+- **Run:** stage a, job 12948396, frames at 15 a second (RATE=15), every other kept frame dropped if the filter
+  keeps over 260 (THIN_OVER=260), box 0,520,1000,1510 on the frame at 20.0 s.
+
+### The user's own cat: V0 and V1's outline half pass; the rest queued (2026-12-08, 09:36 EST)
+
+- **Stage a (job 12948396, 5 minutes 50 s = 0.10 GPU-hours), ended 2026-12-07 23:37 EST.** 578 frames at 15 a
+  second; the motion filter kept 320, thinned to 160 (every other one). **V0 passes:** 160 kept (rule: at least
+  60), box 972 px on its longer side (rule: at least 200). **V1 steadiness passes:** the area changes by more than
+  2x in 0.6% of pairs (rule: at most 5%); the cat was found in all 160.
+- **V1 outline sheet, by eye: passes.** The outline covers the cat and leaves out the hand, the bin and the bed edge
+  in every tile. Not covered by any rule but worth saying: in the petting close-ups (about raw frames 150 to 250)
+  the cat runs off the frame edge, and at the jump (about 255 to 265) only its top shows above the bed.
+- **The held-back block is frames 60 to 99 of 160 (by the fixed rule), which is that same stretch:** close-ups,
+  the hand and the jump. So V2 is scored on the clip's hardest frames; the rule is not changed for it.
+- **Queued (09:36 EST):** stage b 12965203 (limit 40 minutes, started 09:36); then, both starting only if stage b
+  succeeds and running side by side, the trial 12965204 (`run_cat_creator.sbatch c00 4`, trained and scored, limit
+  1 hour 5 minutes) and the full run 12965205 (120 rounds, limit 5 hours 35 minutes). The full run reads the
+  trial's renders only at its identity step, about 4.6 hours in, so they need not wait for each other.
+- **Budget:** 0.10 used; at their limits the three add 7.33, so 7.43 of the 8 approved at most.
+
+### The user's own cat: V1 and V2 pass, V3 passes on the number and fails by eye (legs fused) (2026-12-08, 16:10 EST)
+
+- **Stage b (job 12965203, 28 minutes 22 s = 0.47 GPU-hours).** **V1, cameras: the first-guess cameras span 163
+  degrees round the cat** (rule: at least 90): **V1 passes.** Coverage (reported, no rule): frames per 45-degree
+  sector [10, 2, 31, 25, 66, 15, 7, 4], 6 of 8 sectors with 5 or more; the views leave that circle by up to 73
+  degrees, i.e. much of the clip looks down on the cat.
+- **Trial (job 12965204, 45 minutes 49 s = 0.76 GPU-hours):** trained 4 rounds and scored. **Full run (job
+  12965205, 5 hours 12 minutes 36 s = 5.21 GPU-hours),** ended 15:17 EST, `experiments_cat/cat-c00/fg-skel-heldout-r120`.
+  Colour held back on frames 60 to 99 of 160 (raw ids 176 to 276).
+
+**V2, the look test: passes.** On the 40 held-back frames, which turn a median 16.9 degrees (up to 95.6) from the
+nearest used frame:
+
+| | Copy | Nearest used frame | Rule |
+|---|---|---|---|
+| Outline overlap | **0.913** | 0.542 | copy higher |
+| LPIPS (lower is better) | **0.349** | 0.386 | copy lower |
+
+For context, on the 119 given frames: overlap 0.925, LPIPS 0.282.
+
+**Identity check (no rule; not valid on this clip):** the real held-back frames are accepted as this cat only 23 of
+40 times (median 0.361; threshold 0.349, the 99th percentile of 2,366 other cats), because the held-back block is
+the petting close-ups and the jump. The copy's held-back renders: 1 of 40 (median 0.234); the trial's: 2 of 40
+(0.237). On the given frames the copy is accepted 78 of 119 times (median 0.393). So the check cannot separate a
+good copy from a rough one here.
+
+**V3, the body: the number passes, the look by eye does not** (the second half is my judgement).
+- **Outline overlap on the 119 given frames: median 0.930** (rule: at least 0.85). Lowest 0.805; 3.4% under 0.85
+  (kept frames 43 and 50 to 52, the petting close-ups). The copy leaves out a median 1.8% of the real outline.
+- **Turntable, 16 views by eye: fails "four separate legs".** Seen from all round, the legs are two white stubs, the
+  front pair fused into one and the back pair into another. No view shows a face: the head is a pale blur. The plume
+  tail is there, but as a flat fan. The body is a smooth dark shape with the tabby stripes blurred away. Nothing is
+  torn. The fit sheet shows the copy matching the real outline closely in the filmed views, so the fault is the
+  body's shape in depth, not the fit.
+- **Likely cause (not tested):** the cat hardly walked (it stood on the bed, then stood side-on behind the bin), so
+  its legs were seldom seen apart; its long fur hides the legs; the phone looked down on it for much of the clip and
+  its right side was never filmed; the bin, the duvet and the bed edge cover its legs in many frames.
+
+**Result.** V0, V1 and V2 pass; V3 fails by eye on the legs and face. By the stop rule this is reported as it is; a
+second try only on the user's word. What a second clip would need, in one line: the cat walking across open floor,
+filmed from its own height, from both sides.
+
+**GPU time, the user's cat: 6.54 hours** (stage a 0.10, stage b 0.47, trial 0.76, full run 5.21) of the 8 approved.
+
+**Brought to the Mac:** the copy's turntable and an 8-view sheet of it, in `reports/own_cat_2026-12-08/` (ignored
+by git). The outline sheet and the fit sheet (frames of the user's video) were looked at in the scratchpad and
+stay on the cluster (`data/own/check/`).
+- **Second try (2026-12-08):** asked "Film one more clip for a second try?", the user answered "I'll film another".
+  Tip given (loose, as before): film it walking across open floor from its own height, both sides, whole cat in
+  frame. Same checks and stop rule; GPU time for the second run still to be approved (1.46 of the 8 left).
+- **GPU time for the second try approved (2026-12-08):** asked "Allow about 7 more GPU-hours for the second try once
+  the clip is in?", the user answered "Yes, allow it". With the 1.46 left, at most 8.46 GPU-hours for the second
+  run; if the estimate after stage a would pass 7, the user is asked first.
+
+### The user's own cat, second clip: the part chosen (2026-12-08, 16:55 EST)
+
+- **Clip:** `IMG_7070.MOV`, 130,364,412 bytes, sha256 09963ef6...3c5dfd8, 50.5 s, HEVC 10-bit HDR (HLG), 1920x1080
+  landscape, 59.94 fps. Copied to `data/own/try2/raw/` (same sha256, folder readable only by the user's account);
+  the Mac copy was moved to the Trash.
+- **What it shows (by eye, every 0.5 to 1 s):** a bathroom floor. 0-12 s: the cat on open floor filmed from about
+  its own height: right side walking, face and front close, front-right three-quarter standing, then walking away
+  (right side and behind), tail up. 12-30 s: it sits behind the toilet, half hidden by the shower curtain. 30-40 s:
+  it stands by a wall, back and left side seen, tail up against a hair dryer, hands petting it. 40-50 s: filmed from
+  above and close: front, right side walking, then walking away; hands in some frames.
+- **Part chosen: 0.0 to 12.0 s**, one unbroken take at the cat's height with legs and face clear, which is what
+  the first copy lacked. Its left side is not in it (seen only at 30-40 s, from behind and above); the scripts take
+  one unbroken stretch, and using two stretches as two videos would need changes to the preparation, training and
+  scoring scripts, so not now.
+- **Run:** cat name `c20` (clear of the creators' numbers), stage a job 12978015, frames at 20 a second
+  (RATE=20), THIN_OVER=260, box 380,0,1600,1000 on the frame at 0.0 s (the tail runs off the top edge there).
+- **Stage a (job 12978015, 5 minutes 10 s = 0.09 GPU-hours):** 240 raw frames, the filter kept 123 (not thinned).
+  **V0 passes** (123 kept, rule at least 60; box 1030 px, rule at least 200). **V1 steadiness passes** (0.0% of
+  pairs change area by more than 2x, rule at most 5%; cat found in all 123). **V1 outline sheet, by eye: passes**
+  (the outline covers the cat and leaves out the hand and the toilet; the tail runs off the top edge in many
+  frames, and in a few close-ups the head runs off the frame).
+- **A third clip arrived meanwhile, `IMG_7071.MOV`** (23,459,719 bytes, sha256 d3317180...5363c4, 13.9 s, portrait,
+  30 fps, HLG): the cat sitting on a staircase in dim light, left side and back, mostly blurred, then climbing away
+  into glare. Not used (sitting, so the legs are never apart, and the scripts take one stretch); kept in
+  `data/own/try2/raw/`, Mac copy in the Trash.
+- **Queued (17:04 EST):** stage b 12978484 (limit 40 minutes; waiting for the group's GPU limit), then side by side
+  the trial 12978485 (1 hour 5 minutes) and the full run 12978486 (5 hours 35 minutes). At their limits the second
+  run totals 7.42 GPU-hours, within the 8.46 available; expected about 6.5.
+
+### The user's own cat, second copy: V0 to V2 pass, V3 passes on the number and fails by eye again, but the filmed side now has a face (2026-12-09, 04:30 EST)
+
+Run `c20` (IMG_7070, 0.0-12.0 s), stage b 12978484, trial 12978485, full run 12978486 (finished 2026-12-08 23:08 EST;
+read on 2026-12-09 at 04:25, the background watcher having dropped without a word).
+
+**V1, cameras: passes.** Over the 123 kept frames the first-guess cameras span 153 degrees round the cat (rule: at
+least 90). Coverage (reported, no rule): frames per 45-degree sector [42, 8, 0, 0, 0, 3, 1, 69]; 3 of 8 sectors
+have 5 or more frames. So the cat was seen from its front and right; its left is almost unseen.
+
+**V2, held-back frames: passes** (30 frames, colour held back on kept frames 46-75, the camera turning a median 6.4
+and at most 10.0 degrees from the nearest used frame).
+
+| | outline overlap | LPIPS (lower better) | PSNR |
+|---|---|---|---|
+| the copy, held-back views | **0.943** | **0.266** | 18.9 |
+| nearest used real frame | 0.615 | 0.317 | 13.1 |
+| the copy, given views (context) | 0.936 | 0.259 | 20.6 |
+
+**Identity check (reported, no rule): not informative here, narrowly.** The real held-back frames pass 30 of 30
+(similarity 0.571), the copy's renders 27 of 30 (0.384), its given views 84 of 92 (0.449). But the 4-round trial's
+rough renders pass 4 of 30 (0.327); the measure counts only if the trial passes at most 3 of 30. The gap between
+the copy (27) and the trial (4) is wide, so the copy looks like this cat to the matcher, but by the rule fixed
+before the runs the check says nothing.
+
+**V3, the body: the number passes, the look by eye does not** (the second half is my judgement).
+- **Outline overlap on the 92 given frames: median 0.943** (rule: at least 0.85). Lowest 0.810; 3.3% under 0.85
+  (kept frames 96-99). The copy leaves out a median 2.8% of the real outline, at most 9.8%. On the fit sheet the
+  parts left out are mostly the front paws, even in views it learned from.
+- **Turntable, 16 views and 6 close views by eye: fails "four separate legs" and "nothing torn".**
+  - Filmed side (front and right): **a real face this time**, with both eyes, the pink nose, the ears and the white
+    chest, and the tabby coat with its stripes. The first copy had no face at all.
+  - Legs: short stubs. The front pair shows as one white lump under the chest in most views; the back legs as one
+    or two short white stubs. No view shows four separate legs.
+  - Left side (never filmed): a streaked smear; the head from that side has ears but no face.
+  - Tail: a thick upright column with a rounded tip, reddish brown instead of tabby, much too thick.
+- **Likely cause (not tested):** the cat faced or walked past the phone for only 12 s, so its legs were seen
+  apart in only a few frames, and the paws sat at the bottom edge of the crop in many of them; the left side and
+  the tail's colour had nothing to learn from.
+
+**Result.** V0, V1 and V2 pass; V3 fails by eye on the legs, the unseen side and the tail. Compared with the first
+copy: the face and coat on the filmed side are clearly better; the legs are about as bad. By the stop rule this is
+reported as it is; any further try only on the user's word.
+
+**GPU time, second try: 6.27 hours** (stage a 0.09, stage b 0.35, trial 0.67, full run 5.17) of the 8.46 approved.
+The user's cat in total: 12.81 GPU-hours over the two tries.
+
+**Brought to the Mac:** the second copy's turntable, an 8-view sheet and a 6-view close sheet, in
+`reports/own_cat_2026-12-08/` (`own_cat_copy2_*`, ignored by git). The fit sheet and the held-back sheet (frames
+of the user's video) were looked at in the scratchpad, then deleted there; they stay on the cluster
+(`data/own/try2/check/`, `experiments_cat/cat-c20/fg-skel-heldout-r120/`).
+
+### The user's own cat, third copy: several parts of the bathroom clip in one copy (plan, 2026-12-09; checks and stop rule written before running)
+
+The user, asked "Try a third copy, or stop here?", answered "Try a third copy" (2026-12-09).
+
+**Root cause of the two failures, as far as the footage shows:** each copy was built from one unbroken stretch that
+saw the cat from one side and saw its legs apart in only a few frames. The side not filmed is invented (a smear),
+and the legs collapse into stubs. Lab4D is built to fuse several videos of the same animal into one body, so the
+third copy changes one thing: it uses three parts of IMG_7070 together, as three videos of one cat.
+
+- **Part 1 = `c20`, 0.0-12.0 s** (front and right side, at the cat's height), already prepared; it stays video 0.
+- **Part 2 = `c21`, 40.6-50.4 s** (right side walking with legs apart, face, then walking away; from above), frames
+  at 20 a second, box 790,0,1919,1079 on the frame at 40.6 s. Kept frames from 46.45 to 46.95 s (a hand on its back)
+  are removed after the outlines: raw ids 116-128.
+- **Part 3 = `c22`, 32.0-37.4 s** (left side and back by the wall, tail up), frames at 30 a second, box
+  660,0,1830,900 on the frame at 32.0 s. Kept frames from 34.13 to 35.37 s (an arm sweeps over the cat) are removed
+  after the outlines: raw ids 64-101.
+- Not used: 12-30 s (sitting behind the toilet, half hidden), 37.5-40.5 s (hands petting, blurred), the first clip
+  IMG_7068 (legs hidden by the bin and duvet in many frames, which would teach the copy that there are no legs), and
+  the staircase clip IMG_7071.
+- The hand windows were read from frames 0.1 s apart before any outline was made.
+
+**Changes to the tools** (none to Lab4D itself): `prep_clip.py` gains `drop` (remove kept frames by raw id between
+the outlines and stage b), `combine` (write one Lab4D config listing several prepared parts) and a `cameras` step
+that takes several parts. `run_cat_creator.sbatch` reads video 0's folder from the config (for one-video configs
+this is the same folder as before). `cat_eval.py` maps the evaluation set's rows to frames per video (Lab4D drops
+each video's last frame from it); for one video it gives the same rows as before, checked by re-scoring the second
+copy's trial into a separate folder and comparing every number before the third copy is trained.
+
+**Checks (as before, with these choices fixed now):**
+- **V0, each new part:** the motion filter keeps at least 60 frames; the cat's box at least 200 px. A part that fails
+  V0, or whose outlines fail by eye after one repair, is left out and the copy goes ahead with the rest (if only
+  part 1 is left, there is no third copy).
+- **V1:** outline steadiness and the outline sheet by eye, per new part, as before. The camera span over all three
+  parts together, at least 90 degrees; coverage per 45-degree sector reported (copy 2: 3 of 8 sectors).
+- **V2:** the same 30 held-back frames as copy 2 (video 0's kept frames 46-75), so the numbers compare directly:
+  the copy must beat the nearest used frame on outline overlap and LPIPS.
+- **V3:** median outline overlap over all given frames at least 0.85; the turntable by eye at the same frame as copy
+  2's: four separate legs, nothing torn or fused. Also reported by eye: whether the left side now has a coat and a
+  face, and whether the filmed side keeps its face.
+- **Identity check:** reported as before, with the 4-round trial as the floor.
+
+**Stop rule:** this is the last try with the footage in hand. If the third copy fails V3 by eye, copy 2 stays the
+best one, and the own cat's copies stop unless the user films a new clip (the cat walking across open floor, from
+its own height, from both sides); a fourth try only on the user's word. If the third copy passes V3, it is shown to
+the user; nothing goes on the page without the user's say.
+
+**GPU time:** the user's "Try a third copy" is taken as approval of a run the size of the second (at most 8.46
+GPU-hours, as then). Estimate: stage a 0.2, stage b 0.7, trial 0.8, full run 5.4, about 7.1. If the estimate after
+stage a passes 8.46, the user is asked first.
+
+**Third copy, stage a (2026-12-09, 04:39 EST; jobs 12995243 and 12995244, 264 s each = 0.15 GPU-hours together).**
+- **Part 2 (`c21`, 40.6-50.4 s):** 196 raw frames, the filter kept 100. **V0 passes** (100 kept; box 1384 px). **V1
+  steadiness passes** (0.0% of pairs over 2x; cat found in all 100). **Outline sheet by eye: passes** (the outline
+  is on the cat and leaves out the hair dryer, the hand, the finger at the frame's edge and the toilet; the cat
+  runs off the frame's edge in the close-ups). Hand frames removed as planned: 12 kept frames (raw ids 116-128),
+  **88 left**.
+- **Part 3 (`c22`, 32.0-37.4 s):** 162 raw frames, the filter kept 74. **V0 passes** (74 kept; box 828 px). **V1
+  steadiness passes** (0.0%; cat found in all 74; the five largest area jumps, up to 1.77x, are all inside the arm
+  window). **Outline sheet by eye: passes** (cat and tail, hair dryer left out; the outline finds the cat again
+  after the arm has passed). Arm frames removed as planned: 33 kept frames (raw ids 64-101), **41 left**: 14 before
+  the arm and 27 after it.
+- **Queued (04:47 EST):** stage b 12995463 (`c21`, limit 25 minutes) and 12995464 (`c22`, limit 18 minutes), then
+  side by side the trial 12995465 (limit 1 hour 15 minutes) and the full run 12995466 (limit 5 hours 50 minutes),
+  both through the new `run_cat_parts.sbatch c30 ROUNDS c20 c21 c22` (it checks each part's files, writes the
+  combined config `cat-c30`, prints V1's camera span and coverage over all parts, then runs `run_cat_creator.sbatch`
+  unchanged). The copy's name is `c30`. Scoring every frame takes about 8.8 s a frame, so with about 249 frames the
+  trial is expected to take about 1 hour and the full run about 5.5.
+- **GPU time at the limits:** 0.15 (stage a) + 0.42 (the scoring re-check, limit) + 0.72 + 1.25 + 5.83 = 8.37
+  GPU-hours, within the 8.46; expected about 7.5.
+
+### Gait scorer: do slips stay in view when the body's travel changes? (plan, 2026-12-09, 04:55 EST)
+**Why:** an outside note (pasted by the user) points out that `kirin/kirin_gait.py` counts a slip only in planted-paw
+windows where the body moves at 0.1 body lengths a second or more (line 79, `speed >= MOVE_V`). A change to the
+body's travel can make a paw slide over the floor and, by slowing the body, drop that same window from the count.
+The note's own trial was on a made-up 60-frame walk; the saved version 25 walks were not available to it. They are
+here (`rerig/data/gait_dense.npz`, the 16 copy walks).
+
+**Checked in the code first:** the claim is right. Swing and height are measured against the body, so shifting the
+whole cat leaves them unchanged; only the body's speed (the gate) and the paw's move over the floor (the slip) change.
+
+**Test** (`kirin/slip_shift_check.py`, CPU; the scorer itself is not edited):
+- The 16 walks' paws, neck base and tail base are taken exactly as `kirin_gait.v25()` hands them to `measure`.
+- The slip part of `measure` is repeated in the test so that its windows can be kept. Before anything else it must
+  give `measure`'s own counts on every unshifted walk, or the test stops.
+- **Shift A, constant:** the whole cat moved 0.37 m across and 0.52 m along the room. Slips and windows must not
+  change.
+- **Shift B, backward drift:** the whole cat slides backward along its own levelled body axis at 0.5 body lengths a
+  second, which is 0.05 body lengths per 0.1 s window (the note's shift; the slip threshold is 0.045). Also at 0.1,
+  0.25, 0.75 and 1.0, to see the dose.
+- For each shift, two counts at 0.045 body lengths (and at 0.025):
+  - **as scored now:** windows and slips with the gate applied to the shifted walk;
+  - **windows kept:** the unshifted walk's windows, same frames, with the shifted paws.
+- Also reported: planted windows with no speed gate at all (how much the gate hides even with no shift).
+
+**Rule, fixed now (the note's):** if under shift B at 0.5 the scorer as it is keeps at least 95% of the kept
+windows and finds at least 95% of the slips found in them, nothing more is needed. Otherwise the scorer has this
+blind spot on our walks, and the kept-window count (or an ungated count) is to be reported next to the slip share
+whenever two walks with different body travel are compared. Either way: no change to version 25, to the page, or to
+the Kirin result (its bodies moved at 2.3 body lengths a second, far above the gate, and 99.7% of its windows slipped).
+
+### Gait scorer and the body's travel: result (2026-12-09, 04:55 EST)
+Run on the cluster's login node (CPU, under a minute): `kirin/slip_shift_check.py`, numbers in
+`experiments_slipcheck/slip_shift.json`. The saved walks there are the same file as `rerig/data/gait_dense.npz`
+(sha256 ff62bbb6...). The repeated slip part gives the scorer's own counts on all 16 walks (61 slips in 11,433
+windows, 0.53%, as recorded for K3). No shift changed any swing or height (0 windows).
+
+Windows and slips at 0.045 body lengths, all 16 walks (32,640 frames):
+
+| shift | windows as scored now | windows kept | kept and still scored | slips now | slips in kept windows | of those still scored |
+|---|---|---|---|---|---|---|
+| none | 11,433 | 11,433 | 11,433 | 61 | 61 | 61 |
+| A, constant | 11,433 | 11,433 | 11,433 | 61 | 61 | 61 |
+| B, drift 0.1 | 14,356 | 11,433 | 10,549 | 74 | 61 | 58 |
+| B, drift 0.25 | 17,902 | 11,433 | 11,061 | 119 | 81 | 80 |
+| **B, drift 0.5 (the note's)** | 18,232 | 11,433 | 11,377 | 17,580 | 10,894 | 10,840 |
+| B, drift 0.75 | 18,269 | 11,433 | 11,414 | 18,237 | 11,402 | 11,383 |
+| B, drift 1.0 | 18,260 | 11,433 | 11,405 | 18,256 | 11,430 | 11,402 |
+
+- **Shift A: unchanged**, as it must be.
+- **Shift B at 0.5, the rule: the scorer is enough as it is.** It keeps 99.5% of the kept windows (11,377 of
+  11,433) and finds 99.5% of the slips in them (10,840 of 10,894); both limits were 95%. By the rule nothing more is
+  needed.
+- **Why the note's effect did not appear here:** the drift did not slow our cat. A side look
+  (`experiments_slipcheck/diag.py`) shows these walks are not one steady walk: the body's forward speed runs from
+  about 0 (standing, turning, shuffling; half of all frames are within 0.1 either way) to 1.5 body lengths a second
+  (90th percentile 1.24). A drift at one fixed speed cancels the body only where the two happen to match, and it
+  makes the standing stretches look like travel. The median body speed rose from 0.25 to 0.52, and the scorer saw
+  more windows (18,232), not fewer.
+- **With no gate at all**, version 25 has 80 slips in 18,288 planted windows (0.44%), against 0.53% with the gate. So
+  the gate hides no sliding in version 25 itself, and K3's bar stands.
+
+**Added afterwards, not part of the rule:** the shift that does slow the body everywhere takes away a share of the
+body's own travel (the same leg cycle over less ground; 100% is walking in place).
+
+| travel taken away | windows as scored now | slips now (share) | slips in the 11,433 kept windows (share) | of those still scored |
+|---|---|---|---|---|
+| 50% | 5,549 | 940 (16.9%) | 974 (8.5%) | 940 |
+| 85% | 1,286 | 1,276 (99.2%) | 2,050 (17.9%) | 1,276 |
+| 100% | 0 | 0 (no share) | 2,527 (22.1%) | 0 |
+
+- **Here the note's blind spot is real.** A cat walking in place has no scored window at all, and 2,527 slips go
+  unseen. With 85% of the travel gone, 774 of 2,050 slips are unseen.
+- **How it shows:** the window count collapses (11,433 to 5,549, 1,286, 0), and the share that is left goes up, not
+  down, because the gate drops the slow windows, where the slide is small. A walk in place gets no share, which
+  `kirin_gait.py` treats as a failed K3, not a pass.
+- **What could still slip through:** a walk that travels normally in some stretches and skates in place in others.
+  The skating stretches leave the count and the share is the clean stretches' alone.
+- **By arithmetic:** the gate can hide a slip of 0.045 body lengths only while the body moves under 0.1 body lengths
+  a second and the paw slides at 0.45 or more, so the paw must slide at least 4.5 times faster than the body travels
+  (more than about 82% of the travel taken away).
+
+**Outcome:** by the rule, no extra check is added and the scorer is not edited. Nothing changes for version 25, the
+page or the Kirin result. If this scorer is used again to compare two walks, the window count (and the count with no
+gate) should be read next to the share; printing the no-gate count would be a small change, not made here.
+- **The changed scoring gives the old numbers (05:00 EST; job 12995278, 21 minutes 37 s = 0.36 GPU-hours):** the
+  second copy's trial, scored again by the changed `cat_eval.py` into `experiments_cat/cat-c20/regress-r4`: every
+  number in `heldout.json` within 3e-7 of the original, and in `frames.npz` the held and used rows, the real frames,
+  the outlines and the drawn frames are identical.
+- **Stage b, part 3 (`c22`, job 12995464, 10 minutes 30 s = 0.18 GPU-hours):** all files written (41 frames). On its
+  own the part's cameras span 83 degrees (sectors [0, 0, 0, 24, 14, 3, 0, 0]), so the job ends as "failed" on the
+  one-part rule; as planned, the rule for this copy is the span over all three parts, read in the trial's log.
+- **Stage b, part 2 (`c21`, job 12995463, 16 minutes 4 s = 0.27 GPU-hours):** all files written (88 frames); on its
+  own the part spans 104 degrees (sectors [36, 4, 0, 0, 0, 0, 9, 39]).
+- **V1, cameras over all three parts: passes.** 252 kept frames (123 + 88 + 41) span 153 degrees (rule: at least
+  90). Coverage: frames per 45-degree sector [66, 13, 0, 0, 0, 28, 25, 120]; **5 of 8 sectors** have 5 or more
+  frames (copy 2: 3 of 8). The left side now has views; the cat's back-left to back-right (3 sectors) has none.
+- **Trial (job 12995465, 4 rounds, 1 hour 1 minute 39 s = 1.03 GPU-hours; finished 06:05 EST):** the three parts
+  train and score as one cat with no error; colour held back on the same 30 frames as copy 2 (raw ids 85..136).
+  As a rough copy it does not beat the nearest used frame (overlap 0.796 against 0.615, LPIPS 0.465 against 0.317),
+  as expected of 4 rounds. Its renders of the held-back frames pass the identity matcher on 15 of 30, so the
+  identity check will be "not informative" for this copy too (the floor must pass at most 3 of 30).
+- **Full run 12995466:** started 05:04 EST; at 09:25 EST 111 of 120 rounds done (about 138 s a round, as before).
+
+### The user's own cat, third copy: V0 to V2 pass, V3 passes on the number and fails by eye; own-cat copies stop here (2026-12-09, 10:35 EST)
+
+Full run 12995466: 120 rounds, 5 hours 28 minutes 11 s = 5.47 GPU-hours, finished 10:32 EST, no error. Results in
+`experiments_cat/cat-c30/fg-skel-heldout-r120`; sheets in `data/own/try3/check`.
+
+- **V2, held-back frames (the same 30 as copy 2): passes.** Outline overlap 0.956 against 0.615 for the nearest
+  used frame; LPIPS 0.291 against 0.317. (Copy 2: 0.943 and 0.266. The overlap is a little better, the colour a
+  little worse.)
+- **Identity: not informative, as the trial foretold.** Real held-back frames accepted 28 of 30; the copy's renders
+  of them 4 of 30 (copy 2: 27 of 30); renders of given views 175 of 219; the trial's renders 15 of 30 (the rule
+  allows at most 3).
+- **V3, number: passes.** Median outline overlap on the 219 given frames 0.956 (rule: at least 0.85), lowest 0.716,
+  3.2% under 0.85, all of them in video 0 (rows 95-99 and 117-118). Per part: 0.958, 0.957, 0.949. The copy leaves
+  out a median 1.5% of the real outline.
+- **V3, by eye: FAILS.** On the filmed side the copy has a clear face (eyes, nose, white muzzle), a tabby coat, a
+  white chest and white front paws, a little cleaner than copy 2. But the underside is still one lump with paw tips
+  showing, not four separate legs; the other side is a brown smear with no face, although part 2 added views of it;
+  the tail is a thick upright club with a reddish tip.
+- **GPU time:** third try 7.46 hours (stage a 0.15, regression 0.36, stage b 0.45, trial 1.03, full run 5.47), under
+  the 8.46 taken as approved. All three own-cat tries: 20.27 hours.
+
+**Outcome, by the stop rule written before the run:** this was the last try with the footage in hand. Copies 2 and 3
+are the best own-cat copies (3 has the cleaner filmed side); neither passes. No further own-cat copy unless a new
+clip is filmed (the cat walking across open floor, filmed at its height, from both sides), and a fourth try only on
+the user's word. Nothing goes on the page; it stays at version 25. Files shown to the user:
+`reports/own_cat_2026-12-08/own_cat_copy3_*` (turntable, 8 views, 6 close views).

@@ -76,7 +76,15 @@ def main(_):
     mapping = np.asarray(data_info["frame_info"]["frame_mapping"])  # filtered frame -> raw frame id
     n = len(mapping)
     a, b = [int(x) for x in opts["heldout_frames"].split(",")]
-    fids = np.arange(n - 1)  # the eval set holds pairs, so the last filtered frame has no entry
+    # the eval set holds pairs, so each video's last filtered frame has no entry: row r of the eval set is
+    # filtered frame gidx[r] of video vid[r] (with one video, rows 0..n-2 are filtered frames 0..n-2, as before)
+    fo = np.asarray(data_info["frame_info"]["frame_offset"])
+    gidx = np.concatenate([np.arange(fo[v], fo[v + 1] - 1) for v in range(len(fo) - 1)])
+    vid = np.concatenate([np.full(fo[v + 1] - 1 - fo[v], v) for v in range(len(fo) - 1)])
+    assert len(gidx) == len(evalloader.dataset), (len(gidx), len(evalloader.dataset))
+    row_of = {int(g): r for r, g in enumerate(gidx)}
+    assert all(g in row_of for g in range(a, b)), "a held-back frame is a video's last frame"
+    fids = np.arange(len(gidx))
     ref, batch = Trainer.load_batch(evalloader.dataset, fids)
     for k, v in batch.items():
         batch[k] = torch.tensor(v, device=device)
@@ -93,15 +101,25 @@ def main(_):
     drawn_mask = (rendered["mask"][..., 0] > 0.5) & vis
     drawn = rendered["rgb"].float() * vis[..., None]
 
-    held = torch.arange(a, b, device=device)
-    used = torch.tensor([i for i in range(n - 1) if not (a <= i < b)], device=device)
-    raw = torch.tensor(mapping, device=device)
-    near = torch.stack([used[(raw[used] - raw[t]).abs().argmin()] for t in held])
+    # held, used and near are rows of the eval set; raw is each row's raw frame id
+    held = torch.tensor([row_of[g] for g in range(a, b)], device=device)
+    used = torch.tensor([r for r, g in enumerate(gidx) if not (a <= g < b)], device=device)
+    raw = torch.tensor(mapping[gidx], device=device)
+    vidt = torch.tensor(vid, device=device)
+
+    def nearest(t):  # the used row nearest in time, in the same video
+        same = used[vidt[used] == vidt[t]]
+        return same[(raw[same] - raw[t]).abs().argmin()]
+
+    near = torch.stack([nearest(t) for t in held])
 
     lp = lpips.LPIPS(net="vgg", verbose=False).to(device)
 
-    def lpips_of(x, y):
-        return lp(2 * x.permute(0, 3, 1, 2) - 1, 2 * y.permute(0, 3, 1, 2) - 1).reshape(-1)
+    def lpips_of(x, y, step=16):
+        # 16 frames at a time: the score is per frame, so the batches change nothing, and all frames at once
+        # (fine for the Body tab cat's 76) ran out of GPU memory on a clip of 193 frames (2026-12-05)
+        return torch.cat([lp(2 * x[i:i + step].permute(0, 3, 1, 2) - 1,
+                             2 * y[i:i + step].permute(0, 3, 1, 2) - 1).reshape(-1) for i in range(0, len(x), step)])
 
     def scores(shown_rgb, shown_mask, frames):
         return {
@@ -116,7 +134,7 @@ def main(_):
     given = scores(drawn[used], drawn_mask[used], used)  # context: views whose colours were given
 
     # object-to-camera rotation of every filtered frame (numpy ids, as lab4d/render.py passes them)
-    cams = model.fields.get_cameras(frame_id=mapping)["fg"][:, :3, :3].float().cpu()
+    cams = model.fields.get_cameras(frame_id=mapping[gidx])["fg"][:, :3, :3].float().cpu()  # one per row
     turn = rot_deg(cams[held.cpu()], cams[near.cpu()])
 
     def mean(x):
@@ -139,7 +157,8 @@ def main(_):
         "baseline": {k: mean(v) for k, v in baseline.items()},
         "given_views_context": {k: mean(v) for k, v in given.items()},
         "per_frame": {
-            "frame": held.tolist(), "raw_id": raw[held].tolist(), "nearest_used": near.tolist(),
+            "frame": gidx[held.cpu().numpy()].tolist(), "raw_id": raw[held].tolist(),
+            "nearest_used": gidx[near.cpu().numpy()].tolist(),
             "nearest_used_raw_id": raw[near].tolist(), "turn_deg": per_frame(turn),
             "avatar_iou": per_frame(avatar["iou"]), "avatar_psnr_mask": per_frame(avatar["psnr_mask"]),
             "avatar_lpips": per_frame(avatar["lpips"]),
@@ -172,6 +191,7 @@ def main(_):
         real=u8(cut), real_mask=real_mask.cpu().numpy(),
         drawn=u8(drawn * drawn_mask[..., None]), drawn_mask=drawn_mask.cpu().numpy(),
         held=held.cpu().numpy(), used=used.cpu().numpy(), raw=mapping,
+        frame_of_row=gidx, video_of_row=vid,  # held and used are rows; these say which frame and video each row is
     )
 
     print(json.dumps({k: out[k] for k in ("avatar", "baseline", "given_views_context", "passes")}, indent=1))
