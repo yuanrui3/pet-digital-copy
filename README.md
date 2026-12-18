@@ -34,7 +34,25 @@ repository, split out on its own.
   - "The shot list trimmed" and "Bilibili creators asked" (2026-12-04): asking owners to film, nothing changed on the
     page.
     - The shot list is cut to three simple phone shots, about 15 minutes, with a Chinese version.
-    - Twelve pet video creators were each sent one private message offering a 3D copy of their pet. No replies yet.
+    - Twelve pet video creators were each sent one private message offering a 3D copy of their pet.
+  - "The creators' existing videos" (2026-12-05 to 07): a two-cat pilot on creators' videos, with its own preparation
+    tools (`cluster/prep_clip.py`, `prep_outline.py`, `find_cuts.py`). One copy passed every check. The other passed
+    the number checks and failed by eye (its tail was lost).
+  - "Puppeteer's automatic rig on the home cat" (2026-12-04 to 05): failed with both skeleton models, version 25 stays.
+  - "The user's own cat" (2026-12-07 to 15): four copies from casual phone clips. All pass the number checks and fail
+    by eye (fused legs, a smeared unfilmed side).
+  - "Reflection on the turnable copies" and "Turntable judge" (2026-12-11): one of six copies had passed by eye. A
+    judge on turntable renders (`cluster/turntable_judge.py`) sorts all 15 labelled turns and is now a gate.
+  - "Fourth outside review", "Shape or bending?", the shape-prior tests and "Held-shape start" (2026-12-11 to 12):
+    the failed copies' rest shapes have one or two legs, so the shape is wrong, not the bending. A start from a
+    four-legged shape, held for the first rounds, did not survive on a creator's walking footage.
+  - "Still-stretch copy", "Creator 7's circle clips arrived" and "Circle-clip copy cat-c73" (2026-12-14 to 18): a
+    creator filmed two slow circles round their cat. The sitting view came out clean all round, the standing view
+    failed by eye. Unconstrained Lab4D is retired as the main method.
+  - "Creator 7's cat, walking on the page cat's body" and "the three small flaws" (2026-12-18): the page cat's body
+    and version 25 walk, wearing that cat's coat and a face painted from one real frame (`cluster/c7_coat.py`,
+    `c7_face.py`), then a repair of three small flaws in the coat (`c7_clean.py`). It passed its checks. It is
+    private: nothing from it is on the page, and the page stays at version 25.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
@@ -50,6 +68,10 @@ repository, split out on its own.
 - **The page's data files** (`viewer/data/`: meshes, bone motion, textures, room scan, sounds). They are too large, and
   are excluded from git.
 - **Renders and model outputs:** they live on the cluster. The protocols describe them and give their numbers.
+- **Anything made from an owner's or a creator's videos:** clips, frames, copies, textures and renders stay private,
+  and creators are not named. The landmark files that `cluster/c7_coat.py` and `c7_face.py` read (points marked on
+  one cat's frames) are left out for the same reason, so those scripts need landmark files of your own, in the
+  format their headers describe.
 - **Public sources:** the source videos and datasets (Agent-to-Sim's cat videos and room scan, Lab4D's cat-85 set).
 
 ## Placeholders
