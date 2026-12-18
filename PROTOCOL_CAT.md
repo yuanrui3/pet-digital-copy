@@ -4596,3 +4596,1593 @@ are the best own-cat copies (3 has the cleaner filmed side); neither passes. No 
 clip is filmed (the cat walking across open floor, filmed at its height, from both sides), and a fourth try only on
 the user's word. Nothing goes on the page; it stays at version 25. Files shown to the user:
 `reports/own_cat_2026-12-08/own_cat_copy3_*` (turntable, 8 views, 6 close views).
+
+### Creator 7's cat: footage in hand, copy from three walking stretches (plan, 2026-12-11; checks and stop rule written before running)
+
+**Footage.** The user put two videos in a folder on the Mac on 2026-12-11; both went to the cluster
+(`data/creators/c07/raw/`, folder open to the user's account only): `v1_100630.mov` (1 min 45 s, hand-held) and
+`v2_100832.mov` (2 min 57 s, phone standing on the floor). Both 3840x2160, 60 frames a second, ordinary colour.
+Screened on contact sheets (deleted after use):
+- **Video 1** is not the shot list's circles, but better than any clip so far: the cat walks round an open floor
+  and the camera sees its front, right side, back and left side, with separate legs in many stretches. It sits
+  for about half of the video (legs hidden).
+- **Video 2:** the cat is small and far for most of it, a person is in several stretches (not used), about 40 s
+  are fur against the lens. Not used for this copy.
+
+**Parts** (all from video 1, fused as parts of one cat with `run_cat_parts.sbatch`, as for the own cat's third
+copy; copy name `c70`):
+- `c07` (video 0), 4.5 to 13.5 s, 12 frames a second: walking; right side, back, left side, front-left.
+- `c71`, 44.5 to 51.0 s, 12 frames a second: walking, seen from higher; right side, then from behind.
+- `c72`, 0.5 to 3.0 s, 30 frames a second: walking straight at the camera (face and front legs from the front).
+Not used: 3.0 to 4.5 s and 43 to 44.5 s (cat too close, cut by the frame edge), and the sitting stretches.
+
+**Checks: the same four, same rules, same tools** (V0, V1 with the camera span read over all parts, V2 on the
+middle quarter of video 0 held back, V3 number and by eye: four separate legs, nothing torn or fused, tail
+present). Trial of 4 rounds first, then 120 rounds. A part that keeps fewer than 60 frames may still be used as
+an added part if its outline sheet is clean (as `c22` was); video 0 must pass V0 on its own.
+
+**Stop rule.** V0 or V1 fails on video 0: one repair (other bounds or one outline repair), then stop. V2 or V3
+fails: reported as it is; a second try only on the user's word. Nothing is sent to the creator or shown anywhere
+until the user has seen it; nothing goes on the page, the mirror or any shared link.
+
+**GPU time.** The user allowed about 8 GPU-hours on 2026-12-11 ("Yes, allow it"). Expected: preparation 0.8,
+trial 1.0, full run 5.5.
+
+- **Stage a, first pass (2026-12-11, jobs 13063984 to 13063986, 8 minutes 45 s = 0.15 GPU-hours):** at 12 frames a
+  second the motion filter keeps 63 of 108 frames of `c07` (V0 met) and 49 of 78 of `c71` (V0 not met); at 30
+  frames a second it keeps none of `c72` ("lack of motion": a cat walking straight at a still camera hardly moves
+  across the picture). **`c72` is dropped.**
+- **Stage a, the one repair (jobs 13064091, 13064092, 2 minutes 12 s = 0.04 GPU-hours): both parts at 30 frames a
+  second.** `c07`: 82 of 270 kept, longer side 1132 px, no outline jump over 2x (largest 1.18). `c71`: 60 of 196
+  kept, 1060 px, largest jump 1.10. **V0 and V1's number pass for both. Outline sheets by eye: pass**; the outline
+  follows the cat, with each leg and the tail separate, in all 32 frames shown; in a few frames the frame edge
+  cuts the tail or the head. 142 frames in all, fewer than the own cat's third copy (252).
+- **Queued (09:10 EST):** stage b 13064134 (`c07`), 13064135 (`c71`); trial 13064136 (4 rounds) after both; full
+  run 13064137 (120 rounds, limit 5 h 30 min) if the trial ends without error.
+
+### Creator 7's cat: V0 to V2 pass, identity passes (informative), V3 FAILS by eye (2026-12-11, 15:20 EST)
+
+Jobs: stage b 13064134 (`c07`, 12 min 39 s) and 13064135 (`c71`, 10 min 53 s); trial 13064136 (4 rounds, 43 min 24 s);
+full run 13064137 (120 rounds, 5 h 9 min 20 s, ended 15:14 EST). Results in
+`experiments_cat/cat-c70/fg-skel-heldout-r120`, sheets in `data/creators/c07/check/`.
+
+- **V1, cameras:** `c07` alone 153 degrees (sectors [0, 0, 6, 35, 35, 2, 4, 0]); `c71` alone 124 degrees; both
+  together 142 frames, 153 degrees, sectors [10, 29, 17, 50, 30, 1, 1, 4], **5 of 8**; the views leave the circle
+  by up to 82 degrees (part 2 is filmed from higher). Passes.
+- **V2, held-back frames (21 of video 0, raw ids 48..140): passes.** Outline overlap 0.948 against 0.625 for the
+  nearest used frame; LPIPS 0.265 against 0.281.
+- **Identity: passes, and informative** (corrected 2026-12-11: not "for the first time"; the pilot's two copies, creators 5 and 9, also had valid identity checks; only the own cat's copies did not). Real held-back frames 21 of 21 accepted; the copy's
+  renders of them 21 of 21 (median similarity 0.462); renders of given views 112 of 119; the trial's renders 0 of
+  21 (the floor). Threshold 0.330.
+- **V3, number: passes.** Median overlap on the 119 given frames 0.941 (lowest 0.799, 7.6% under 0.85, all in
+  video 0: rows 65-66 and 74-80); per part 0.939 and 0.942; median 2.5% of the real outline left out (highest
+  15.0%). Fit sheet by eye: on given views the copy keeps the patch pattern, the tail and leg stubs, but loses the
+  face where the cat turns its head (frame 6 of the sheet: dark smear for a face).
+- **V3, by eye: FAILS, worse than the own cat's copies.** On the turntable the body is a white and grey smear
+  with the patches recognisable only from the right side; no face from any view; the legs are not four separate
+  legs; and **a pale blob sits apart from the body**, in front of it, in most views (a torn-off piece, which the
+  rule forbids). The tail is present (thin, upright).
+- **GPU time:** stage a 0.19, stage b 0.39, trial 0.72, full run 5.16: **6.46 hours** of the 8 allowed.
+
+**Outcome, by the stop rule:** reported as it is; a second try only on the user's word. Nothing goes to the
+creator, the page, the mirror or any shared link. The numbers (V2, identity, V3 number) are the best of any copy,
+yet the turntable is among the worst: the checks that score the copy on views it was trained near do not see what
+happens between them.
+
+### Reflection on the turnable copies (2026-12-11, at the user's request)
+
+**Record:** six copies from real footage (pilot: creators 5 and 9; the user's own cat: three; creator 7), about 40.6
+GPU-hours (13.86 + 20.27 + 6.46). **One passed by eye** (creator 5). All six passed V2 and V3's number; the
+numbers never told the pass from the fails.
+
+**What the one pass had that the five fails did not:** a single unbroken 69-second take of a cat standing still
+while the camera went round it from the front, the right side and the rear quarter, with the tail still. The fails
+used shorter stretches (6 to 33 s), a moving tail (creator 9), a walking cat (own cat, creator 7) and, in two of
+them, parts fused from separate stretches.
+
+**My mistakes:**
+1. **For creator 7 I left my own written plan without saying so.** The plan made the copy from shot 2 (slow
+   circles round the standing cat), because that is what the method needs. The footage had no circle. I picked
+   walking stretches instead, called the footage the best so far, and asked for GPU time without saying that the
+   shot the plan relied on was missing.
+2. **I chose against the evidence.** I picked walking stretches because the legs show. But walking makes the
+   method sort out the cat's own movement from the camera's, the hardest case for it, and the only pass was a
+   cat standing still.
+3. **I reused fusing parts after it had not helped.** The own cat's third copy gained views (5 of 8 against 3) and
+   still failed the same way. For creator 7 the two parts were also filmed from different heights. The loose blob
+   may be part of the cat put in the wrong place by one part's cameras (not tested).
+4. **I kept trusting checks that had failed to predict the result five times.** V2 and the identity check score
+   views within about 5 to 10 degrees of frames the copy was trained on; the turntable goes all the way round.
+   After the second mismatch I should have built an automatic turntable check (the "no rating chores" rule), and
+   I led progress notes with number passes, which read as better news than it was.
+5. **No stop rule across tries.** Each new clip had its own stop rule, but nothing said "after N fails by eye, find
+   out why before the next run".
+
+**What changes:**
+- **No more GPU runs for turnable copies until a turntable judge exists** and sorts the six copies already made
+  (pass creator 5, fail the other five) from the turntables alone, on the CPU: loose pieces in the rendered
+  outline, legs counted in side views, a cat face found in front views.
+- **Footage check before asking for GPU time:** one unbroken take of 40 s or more, the cat standing or moving
+  slowly, the camera going round it at its height. If the footage does not have this, say so plainly first.
+- **Reports lead with the by-eye result;** number checks come after, marked as not predicting it.
+
+### Turntable judge (plan, 2026-12-11; labels, measures, thresholds and stop rule written before it runs)
+
+**Aim:** an automatic check that gives the same verdict as V3 by eye ("four separate legs, nothing torn or fused,
+tail present"), from the turntable video alone, so that no more GPU time goes on copies whose numbers pass while
+the turntable fails. CPU only (the cluster's login node), no new downloads: the SuperAnimal-Quadruped pose model
+already on the cluster (`models/superanimal_quadruped`, loaded as in `sa_pose.py`).
+
+**Labelled turntables (15).** The six copies' verdicts were written before this plan. The rest I labelled by eye
+today on one sheet of 8 views each, before writing any of the judge:
+- **Pass (3):** creator 5 (`cat-c05` r120); the Body tab cat (`experiments_cat/fg-skel-heldout-r120`, orange cat:
+  four separate legs, face, tail, nothing loose); the grey and white cat-85 (`cat85-0068-fg-skel-r60`: four
+  separate legs, tail, head, nothing loose).
+- **Fail, hard (5):** creator 9 (tail lost, rear a lump), the own cat's three copies (`c00`, `c20`, `c30`: legs a
+  lump), creator 7 (`c70`: smear, loose blob).
+- **Fail, easy (7):** every 4-round trial (`r4` of the Body tab cat, `c00`, `c05`, `c09`, `c20`, `c30`, `c70`):
+  blurred squares with no cat shape.
+
+**Measures** on each of the 48 turntable frames (640 px, black background):
+- **Outline:** pixels brighter than 12 (of 255) in any channel.
+- **Loose pieces:** a frame has one if its outline's second-largest connected piece is at least 2% of the largest.
+- **Keypoints:** SuperAnimal on a square crop round the outline (1.25 times its box), 256 px. A keypoint counts as
+  seen at score 0.6 or more (DeepLabCut's own default cut-off) and only if it lies on the outline (3 px slack).
+- **Separate legs:** at least 3 of the 4 paws seen, spread across at least 25% of the outline's width.
+- **Tail:** tail end seen, at least 15% of the outline's longer side from the tail base.
+- **Face (reported, not in the verdict, because the written V3 rule does not name it):** nose and one eye seen.
+
+**Verdict (thresholds set from what a cat seen all round shows, not fitted):** pass only if separate legs in at
+least 20% of the frames (side views are about half of a circle), tail in at least 25%, and loose pieces in fewer
+than 4 frames (8%).
+
+**Trust check first:** a sheet of 16 frames with keypoints drawn for the three passes. If the paws and tail end do
+not sit on the paws and tail by eye, the pose model does not work on renders and the judge stops there.
+
+**Adopted only if it sorts all 15 as labelled.** Fifteen turntables with only three passes is weak evidence, so even
+then it is a gate a copy must pass before I call it a pass, not proof that a copy is good. **Stop rule:** if it
+mis-sorts any, one revision with a written reason (no threshold moved just to fit), run once more; if it still
+mis-sorts, it is not adopted and the by-eye check stays the only V3.
+
+### Turntable judge: sorts all 15 as labelled; adopted as a gate for V3 (2026-12-11, 15:50 EST)
+
+`cluster/turntable_judge.py` (on the cluster in `tools/`), run on the login node's CPU (about 30 s a turntable; no
+GPU, nothing downloaded). Output in `experiments_ttjudge/` (`trust/`, `run1/results.json`, a keypoint sheet each).
+
+**Trust check: passes.** On the three passing copies' sheets (16 frames each) the paws, the tail end and the face
+points sit on the paws, the tail tip and the face in nearly every frame where they are visible; points the model
+is unsure of are drawn hollow and mostly sit where the part is hidden.
+
+**Result (share of the 48 frames; rules: legs at least 0.20, tail at least 0.25, loose fewer than 4 frames):**
+
+| Turntable | Label | Legs | Tail | Face (reported) | Loose frames | Judge |
+|---|---|---|---|---|---|---|
+| creator 5 | pass | 0.81 | 0.58 | 0.83 | 0 | pass |
+| Body tab cat | pass | 0.92 | 0.94 | 0.73 | 0 | pass |
+| cat-85 grey and white | pass | 0.71 | 0.48 | 0.38 | 0 | pass |
+| creator 9 | fail | 0.58 | **0.04** | 0.67 | 0 | fail |
+| own cat 1 (`c00`) | fail | **0.00** | 0.02 | 0.00 | 0 | fail |
+| own cat 2 (`c20`) | fail | **0.12** | 0.08 | 0.46 | 0 | fail |
+| own cat 3 (`c30`) | fail | **0.06** | 0.10 | 0.25 | 0 | fail |
+| creator 7 (`c70`) | fail | **0.00** | 0.19 | 0.54 | **12** | fail |
+| the seven 4-round trials | fail | 0.00 | 0.00 | 0.00 | 0 | fail |
+
+- **All 15 sorted as labelled, at the first run, with the thresholds written beforehand.** The failing copies fail
+  for the reasons I gave by eye: creator 9 on the tail alone (its legs pass, as they did by eye from the front and
+  side), the own cat's three copies on the legs, creator 7 on the legs and the loose blob.
+- **Margins:** legs 0.71 and up on the passes against 0.12 and below on the copies that failed for their legs;
+  tail 0.48 and up against 0.19 and below.
+- **The face measure is not trustworthy:** on creator 7's copy it finds a "face" in 54% of frames where by eye
+  there is none (the points land on patches of the smear). It stays reported only.
+- **The loose-piece measure undercounts** when the loose piece is joined to the body by a faint strand: creator 7's
+  blob is visible in more frames than the 12 counted.
+- **It cannot save GPU time at the trial:** every 4-round trial scores 0 on everything, good copies included.
+
+**Use from now on:** V3 needs the judge's pass as well as the by-eye pass; a copy the judge fails is reported as
+failed whatever its other numbers. With only three passes among the labels, a judge pass is a gate, not proof.
+**Possible next step (not done):** judge a turntable rendered from a mid-run checkpoint (for example round 40 of
+120), to stop a run early when it is failing; that needs a check first that Lab4D keeps such checkpoints.
+
+## Fourth outside review: GPT-6.2 on the turnable copies (2026-12-11; nothing changed on the page)
+
+The user said "Yes, ask GPT". GPT-6.2 at Extra High, in the user's own ChatGPT (Consultation project, chat "Review cat
+reconstruction project"). The prompt was text only: no names, no creators, no images, no repository
+(`reports/gpt_consult_2026-12-11/prompt.md`; a condensed answer is `answer_summary.md` there; both git-ignored). It
+worked 2 min 26 s.
+
+**Its verdict:** keep going, but change strategy before another full Lab4D run. The next GPU time should go on an
+anatomical prior (a shape that already has four legs and a tail), not on another reconstruction from scratch out of
+walking video. Stop criterion: two more tries with a clear hypothesis each (a prior on existing footage, and
+controlled new footage); if both fail, retire unconstrained Lab4D as the main method.
+
+**Its claims, checked:**
+
+| # | Claim | Check | Result |
+|---|---|---|---|
+| G1 | V2 may be partly supervised: holding back colour does not hold back the view | `cluster/lab4d_heldout.patch`: only the RGB loss is zeroed on held-back frames; their masks, flow, features, depth and cameras still train | **Holds.** V2's IoU half has always been partly trained on (C1's protocol noted the silhouette half was weak). Only its LPIPS half is a held-back test, and that only of colour. |
+| G2 | Lab4D has `--freeze_bone_len`, `--reg_skel_prior_wt`, `--load_path` | `lab4d/config.py`; the runs' `opts.log` | **Holds** (all three exist; ours ran with bone lengths free, skeleton prior 0.1). |
+| G3 | Lab4D has a manual viewpoint annotation tool | `docs/source/tutorials/preprocessing.rst` lines 53-70 | **Holds, with a limit:** quadrupeds normally use BANMo's viewpoint network; the annotation tool (align a 3D model to a few frames, one every 90 degrees of turn) is for other categories, though a flag in `run_preprocess.py` switches the method. |
+| G4 | The canonical geometry can be checked cheaply (its diagnostic A, 0.1-0.5 GPU-hours) | the runs' log folders | **Cheaper than it says:** every run saved its canonical meshes every round (`NNN-fg-sdf.obj`, `-proxy`, `-gauss`, 120 rounds each), and checkpoints every 10 rounds. A 3D check of shape and loose pieces, and the round-40 question, need no GPU. |
+| G5 | ReWild4D (ECCV 2026; 3D-Fauna start, articulated Gaussians, symmetry), non-commercial | project page and GitHub, read by a fetch helper | **Exists** (ECCV 2026 oral), non-commercial research licence; per-video optimisation, no weights to download; **no tool for a new video**: masks, cameras and the 3D-Fauna start must be made by hand. Its runtime figure was not found. |
+| G6 | 3D-Fauna single-image model, MIT, weights downloadable | the repository it named | **Not confirmed:** that address returns "not found"; the project exists (cited by ReWild4D). |
+| G7 | RAC cat models released; category models in Lab4D | RAC README; Lab4D's `data_models.rst` | **Holds.** Lab4D (MIT) lists a cat category model trained on the same 85 cat videos we already have (`log-cat-85-category-comp`, a Dropbox download, size not checked); it is **not** on the cluster. Licence of the weights not stated. |
+| G8 | Animal Avatar CC BY-NC, mostly dogs; AniGauss no code | not found by the helper | **Not checked.** |
+| G9 | SuperAnimal weights are academic, non-commercial | our own record (2026-11-20) | **Holds** (already recorded when downloaded). |
+
+**What I take from it:**
+- The strongest new fact is G4: the meshes to test "is the shape itself wrong, or only its bending?" are already on
+  disk for all eight runs, so that question and the round-40 question cost no GPU.
+- The prior that fits our tools best is Lab4D's own cat category model (G7): same code, trained on 85 cat videos.
+  It needs a download (the user's approval with its size) and some code to start one cat from it.
+- ReWild4D is the closest published method but would need its inputs built by hand; 3D-Fauna's code was not found
+  at the address given.
+- V2's IoU half should not be called a held-back test again (G1).
+
+### Shape or bending? A check on the saved body shapes (plan, 2026-12-11; user: "Yes, run it")
+
+**What is on disk:** every run saves, every round, `NNN-fg-proxy.obj`: the learned canonical body (one mesh) plus
+small camera markers (pieces of 8 or 18 vertices), and `NNN-fg-sdf.obj` / `-gauss.obj`, the skeleton's own template
+(not the learned body). So the canonical body of every run can be read on the CPU at any round.
+
+**Axes, fixed by looking first** (one sheet of each run's final body seen from three directions,
+`experiments_meshcheck/axes_sheet.jpg`): in every run the body's "down" is +y (legs at the high-y end); body length
+and width lie in the x-z plane, in any direction. **I have seen the final shapes, so the final-round result below
+is partly a confirmation;** the round-by-round part is not.
+
+**Runs (9):** passes by eye: creator 5, the Body tab cat (`cat-pikachu-0`), the grey and white cat-85
+(`cat85-0068`, 60 rounds). Fails: creator 9 (tail; legs fine by eye), own cat 1-3, creator 7, and the earlier
+rebuild from 18 close-up clips (`pika18`, 160 rounds, failed on stub legs, 2026-11-18).
+
+**Measure:** the body mesh (camera markers removed), filled and cut into voxels (body's longest side / 120). Five
+horizontal slabs, one voxel thick, at 5, 8, 11, 14 and 17% of the body's length (longest extent in x-z) above its
+lowest point. In each, count the separate pieces seen from above that are at least 15% the size of the slab's
+largest piece. **Leg count = the median of the five.** Also: other pieces of the body mesh (loose pieces in 3D).
+
+**Rules (set now):**
+- The measure is used only if all three passes give a leg count of 3 or more at their final round.
+- For each run that failed by eye on its legs: final leg count 3 or more means the shape has legs and the failure
+  comes from bending or drawing; 2 or fewer means **the shape itself is wrong**.
+- Round 40: read at rounds 10, 20, 30, 40, 60, 80 and the last. Judging at round 40 is a usable early stop only if
+  at round 40 every run is on the same side of 3 as at its last round (creator 9 left out, as its fault is the tail).
+
+### Shape or bending: the shape itself is wrong; round 40 sorts all eight (2026-12-11, 16:25 EST)
+
+`cluster/mesh_check.py` (CPU, 1 min 29 s for all nine runs), results `experiments_meshcheck/results.json`, picture
+of the rest shapes `experiments_meshcheck/rest_shapes.jpg` (side view with the cut at 11%, and the cut from above).
+
+| Run | By eye | Leg count, rounds 10 / 20 / 30 / 40 / 60 / 80 / last | Other 3D pieces |
+|---|---|---|---|
+| Creator 5 | pass | 3 / 2 / 4 / 4 / 4 / 3 / **4** | none |
+| Body tab cat | pass | 4 / 4 / 4 / 4 / 4 / 4 / **4** | none |
+| Grey and white cat-85 (60 rounds) | pass | 3 / 3 / 3 / 3 / - / - / **3** | none |
+| Creator 9 | fail (tail) | 3 / 4 / 3 / 3 / 3 / 3 / **3** | none |
+| Own cat 1 | fail (legs) | 1 / 1 / 1 / 1 / 1 / 1 / **1** | none |
+| Own cat 2 | fail (legs) | 1 / 1 / 2 / 2 / 2 / 2 / **2** | none |
+| Own cat 3 | fail (legs) | 1 / 1 / 1 / 1 / 1 / 1 / **1** | none |
+| Creator 7 | fail (legs) | 2 / 3 / 2 / 2 / 1 / 1 / **2** | none |
+| 18-clip rebuild (160 rounds) | fail (legs) | 1 / 1 / 1 / 1 / 2 / 2 / **2** | none |
+
+**Against the rules set beforehand:**
+- **The measure is usable:** the three passes count 4, 4 and 3 at their last round.
+- **All five leg failures have the shape itself wrong** (1 or 2 legs in the rest shape), so the stub legs are not made by
+  bending, skinning or the turntable's pose. Fixes to cameras, bending or the turntable cannot give them legs. The fix
+  has to act on the shape.
+- **Round 40 passes the rule:** at round 40 every run is on the same side of 3 as at its last round. Rounds 10 and 30
+  do too; **round 20 does not** (creator 5 dipped to 2, creator 7 rose to 3). The grey and white cat sits at exactly 3
+  throughout. So the count flickers by one near the line.
+
+**Also seen (no rule was set):**
+- Creator 9's rest shape has no tail either: the side view ends in a round rump. Its tail was lost in the shape too.
+- No run's rest shape has a loose 3D piece. Creator 7's detached blob in the turntable is therefore not a separate
+  piece at rest. It comes from the posing (or from a part too thin to draw). That is GPT's "deformation or skinning"
+  case, not a piece put in the wrong place. Not traced further.
+  **Withdrawn 2026-12-12 (fifth outside review, checked in our Lab4D copy):** the foreground mesh export keeps only
+  the largest connected piece (`nerf.py` `extract_canonical_mesh`: `apply_connected_component=True` for "fg"), so
+  "no loose 3D piece" was guaranteed by the export and says nothing about where the blob comes from.
+- Some cuts show as rings, not filled discs (the mesh is not closed there). Piece counts are unaffected.
+
+**Limits:**
+- Only eight runs (four animals plus three earlier cats), and I had seen the final shapes before setting the rule.
+  The round-by-round part is the new evidence.
+- The count says "separate legs exist in the rest shape". It does not say they are the right length or in the right place.
+
+**What follows:**
+- A try can be judged on the CPU at round 40 (about 1.8 of 5.5 GPU-hours) by its rest shape's leg count. Because of
+  the flicker at round 20, read rounds 30 and 40 and stop only if both are 2 or fewer. That two-reading rule is
+  proposed here and sorts all eight, but has not been tested on a new run.
+- Five of the eight runs would have stopped at round 40, saving about 3.7 GPU-hours each.
+- This backs GPT's first recommendation (a shape prior) and lowers its camera and bone-length options.
+
+## Shape-prior test: creator 7's cat started from Lab4D's cat category model (plan, 2026-12-11; user: "Yes, plan it")
+
+**Question:** the rest-shape check showed that the failed copies' body shapes have no separate legs. If the fit
+starts from a shape that already has four legs and a tail, does the copy keep them on footage where fitting from
+scratch failed? This is the first of GPT's two last tries ("existing footage + anatomical prior").
+
+**Footage check (the rule from the reflection): creator 7's footage FAILS it.** It has no unbroken take of 40 s
+or more going round a standing cat at its height. The stretches used are walking, 9 s and 6.5 s. The test runs on
+this footage on purpose, because its question is whether a prior makes up for it. It reuses c70's exact frames,
+cameras and held-back block (filtered frames 30 to 50), so **only the starting shape changes**.
+
+**The prior:** Lab4D's cat category model (`log-cat-85-category-comp`), trained by Lab4D's authors on the 85 cat
+videos (RAC setup: one shared cat shape, a skeleton, and a per-cat "instance code" for shape and bone-length
+differences). The file is 611,847,675 bytes (584 MiB; size read from the download's headers, nothing fetched) from
+the Dropbox link in Lab4D's own docs (`docs/source/data_models.rst`). Lab4D's code is MIT; the weights' licence is
+not stated. It is not on the cluster. 18 of the 85 videos are, including the grey and white cat (`cat85-0068`).
+
+**Steps and rules (set now):**
+0. **Download (needs the user's approval):** to the cluster only, into a new empty folder
+   `models/lab4d_cat85_category/`. Treated as untrusted: its `opts.log` is read as text first, and the checkpoint
+   is loaded with `weights_only=True`, so no code in it runs.
+1. **Patch and loading check (CPU, no GPU):** add `--prior_path` to Lab4D. It loads only tensors whose name and
+   shape match: shape, colour, skeleton and skinning networks. Per-frame and per-video tensors (cameras, time codes,
+   instance codes) are skipped. The new videos' instance codes start at the mean of the 85. The run uses the
+   category model's own motion type and network settings from its `opts.log`.
+   **Rule L:** if any shape, skeleton or skinning tensor fails to load (size or version mismatch), stop here.
+   No GPU is asked for.
+2. **The run (needs the user's GPU approval, at most 8 GPU-hours):** the usual 120-round schedule.
+   - **Round 1** (about 3 min in): if the rest shape counts fewer than 3 legs, the prior did not come through.
+     Stop (about 0.1 GPU-hours).
+   - **Rounds 30 and 40:** stop if the leg count is 2 or fewer at both (about 2 GPU-hours).
+   - Otherwise run to round 120. Cost: c70 took 5.5 hours with the skeleton alone. The category's motion type adds
+     soft bending, so 5.5 to 7.5 hours is expected.
+3. **Checks at the end:**
+   - Rest shape: 3 or more legs, no loose 3D piece.
+   - Turntable judge: PASS.
+   - V3 outline IoU: 0.85 or more.
+   - Identity (informative): renders accepted as creator 7's cat. Valid only if three things hold: real frames are
+     accepted; the round-0 checkpoint's renders (the prior, barely fitted) mostly are not; and real frames of the
+     grey and white cat-85 (a similar coat) mostly are not.
+   - V2: the colour half only (LPIPS on held-back frames against the nearest used frame). The IoU half is reported
+     as not held back.
+   - **Final, by eye (one look):** four separate legs, face, tail, nothing floating, creator 7's coat.
+
+**What each result means (set now):**
+- **Passes by eye:** the shape prior was the missing piece. Creator 9 (tail) and the own cat (needs a new clip)
+  are tried only on the user's word. Anything sent to creator 7 waits for the user's word too.
+- **Has legs, fails by eye on looks** (a generic cat, wrong coat, smear): the shape is fixed, and appearance is next.
+- **Legs at round 1, lost by round 40:** the walking footage pulls the shape apart. That ends "prior on existing
+  footage" for creator 7. GPT's other try, filmed footage, is what remains.
+- **Rule L fails:** stop before any GPU time. Report what did not fit.
+
+**Chance:** GPT guessed 35 to 60% for this kind of try. My guess is lower, about 25 to 40%, because walking
+footage pulls the shape around and the instance code can still bend the prior's legs together.
+
+**Results stay private** (creator 7's footage): nothing on the page, mirror or any shared link.
+
+### Shape-prior test: download, patch, rule L passes; the prior's average cat has fused legs (2026-12-11, 17:10 EST)
+
+- **Download** (user: "Yes, download it"): `models/lab4d_cat85_category/log-cat-85-category-comp.zip`, 611,847,675
+  bytes as expected, no unsafe paths. It was unpacked in its own folder (830 MB): checkpoints every 10 rounds to 120,
+  the per-round rest shapes, `opts.log`. The checkpoint was loaded with `weights_only=True`.
+- **Its settings** equal our runs' defaults except three: `comp_skel-quad_dense` (skeleton plus soft bending),
+  `--nosingle_inst` (one shape code per video), and 7 GPUs. It has **77 cats** (not 85) and 3.05 million numbers.
+- **One change to the plan, made before any run:** the run uses `--single_inst`, as c70 did. Both stretches are the
+  same cat, so they share one shape code. That code starts at the average of the 77. Separate codes would let the
+  two stretches drift into two shapes.
+- **Patch** (`cluster/lab4d_prior.patch`): `--prior_path` in `config.py`; `Trainer.prior_states` and `load_prior`
+  in `engine/trainer.py`. These load every tensor whose name and size match, except cameras, intrinsics,
+  appearance codes and per-frame poses. Instance codes take the prior's mean. Afterwards the trainer redoes its
+  bounds from the loaded shape.
+- **Rule L: PASS** (`cluster/prior_dry_check.py` on the CPU, 77 s, `experiments_prior/c70/prior_dry_check.json`).
+  Loaded: 89 tensors, plus 9 per-cat codes set to the mean. Skipped by rule: 83. No size mismatch, nothing missing.
+  All 84 shape, colour, skeleton, skinning and soft-bending tensors loaded.
+- **But the prior's own saved rest shape has 2 legs**, at every saved round from 10 to 120. Lab4D saves it with
+  the **average** code, the same start the plan uses. Front legs are fused into one lump and back legs into
+  another: the same pattern as our failures. So the round-1 rule ("fewer than 3 legs: stop") would stop this plan
+  at once. Checking each of the 77 cats' own codes next (`cluster/prior_codes.py`, CPU).
+
+### Shape-prior test: Lab4D's cat model fails its own start check; no GPU asked (2026-12-11, 17:35 EST)
+
+- **All 77 cats, not just the average, count 2 legs** in the prior's rest shape (`cluster/prior_codes.py`, CPU
+  6 min, `experiments_prior/c70/codes/legs.json`). Each code was put into the run's model and the shape drawn as
+  Lab4D saves it.
+- **Not a grid effect** (`cluster/prior_hires.py`, `experiments_prior/c70/hires/`). The average cat counts 2 at grids
+  64, 128 and 192, at both surface levels. The cuts show one block where the two front legs should be and one where
+  the two back legs should be. The left and right legs are fused, with a gap only between front and back.
+- **So Lab4D's cat category model starts from the same fault our failed copies end with.** Under the round-1 rule
+  set before running, the run would stop at once. **No GPU time is asked for this plan.** The download stays on the
+  cluster (`models/lab4d_cat85_category`, 1.4 GB with the zip).
+- **An alternative, checked for loading only:** the Body tab cat's own model
+  (`cat-pikachu-0-fg-skel-heldout-r120`). It is Lab4D's public demo cat, with 4 legs at rest and a tail. Its
+  settings equal creator 7's run (`skel-quad`, `--single_inst`). **Rule L: PASS**: all 65 shape, colour, skeleton and
+  skinning tensors load, with 3 per-video codes taken from its one code
+  (`experiments_prior/c70/prior_dry_check_bodytab.json`). It is one cat, not a category, so the copy may keep that
+  cat's build. Its coat would also have to be left out, or the never-filmed side could stay orange. Not run;
+  this needs the user's choice and GPU approval.
+
+## Shape-prior run from the Body tab cat (plan, 2026-12-11; user: "Yes, plan that run"; rules written before it runs)
+
+**Question:** does a copy of creator 7's cat keep four legs when the fit starts from a body that already has
+them? If a four-legged start loses its legs on this footage, the walking footage, not the start, is what fuses them.
+
+**Footage check: creator 7's footage still FAILS it** (no unbroken 40 s take going round a standing cat). The run
+uses it on purpose and changes **only the starting body**: c70's two walking stretches (142 frames), `skel-quad`,
+`--single_inst`, 120 rounds of 200, held-back filtered frames 30 to 50, the same cameras from preparation.
+
+**The start:** the Body tab cat's model (`cat-pikachu-0-fg-skel-heldout-r120`). It is Lab4D's public demo cat; its
+rest shape counts 4 legs at every saved round and has a tail.
+- **Taken from it:** body shape, skeleton (rest joints, bone lengths), skinning, visibility and image-feature fields.
+- **Not taken:** the coat (`--prior_skip colorfield.,fg.rgb.`, so the orange coat cannot stay on the side never
+  filmed), and the cameras, intrinsics, per-frame appearance codes and per-frame poses.
+- **Rule L: PASS** with the coat left out: all 54 shape, skeleton and skinning tensors load, 11 colour tensors skipped
+  (`experiments_prior/c70/prior_dry_check_bodytab_nocolour.json`).
+
+**Tools:**
+- `cluster/lab4d_prior.patch` (`--prior_path`, `--prior_skip`).
+- `cluster/prior_watch.py` enforces the stop rules during training. It was tested on three made-up runs: one went
+  on, one was stopped at the start, one at round 40, and the training process was killed in both stops.
+- `cluster/run_cat_prior.sbatch`, uploaded but **not submitted**. It refuses to overwrite an existing run.
+- `cluster/identity_negative.py`.
+
+**Stop rules (automatic):**
+- **Start** (file 000, the loaded start before any fitting): fewer than 3 legs means the start did not come
+  through. Stop.
+- **Rounds 30 and 40:** 2 or fewer legs at both. Stop: the footage fuses even a four-legged start.
+
+**Checks at the end:**
+- Rest shape: 3 or more legs at round 120, no loose 3D piece.
+- Turntable judge: PASS (thresholds unchanged).
+- V3 outline IoU: 0.85 or more.
+- Identity (informative only if all hold):
+  - 90% or more of the held-back real frames accepted;
+  - 10% or fewer of the round-0 checkpoint's renders accepted (the start, barely fitted);
+  - 10% or fewer of 40 real frames of the grey and white cat-85 accepted (a similar coat; `identity_negative.py`,
+    which needs no GPU and is run before the GPU run).
+- V2: the colour half only, reported. The IoU half is reported as not held back.
+- **Final, by eye (one look):**
+  - four separate legs, face, tail, nothing floating;
+  - creator 7's coat, with no orange anywhere;
+  - creator 7's build: if it reads as the Body tab cat in a grey coat, it fails.
+
+**What each result means (set now):**
+- **Stopped at the start:** the loading went wrong. Fix it once, or report.
+- **Stopped at round 40:** walking footage fuses even a four-legged start. Tries on creator 7's existing footage
+  end; GPT's other try (filmed footage) is all that remains for this line.
+- **Legs at the end, fails by eye on look or build:** the start's legs survive, and appearance or proportions are
+  next.
+- **Passes by eye:** the starting body was the missing piece. Applying it to other cats, and anything sent to
+  creator 7, wait for the user's word.
+
+**GPU:** at most 7 GPU-hours (`--time=7:00:00`): about 5.5 h of training as c70, plus scoring, the start's scoring,
+the turntable and the judge. A run stopped at round 40 uses about 2 hours; stopped at the start, about 5 minutes.
+**Not submitted until the user approves.**
+
+**Chance (my guess):** 25 to 40% to keep four legs to the end; lower, about 15 to 25%, to pass by eye, since build
+and coat must also come out as creator 7's cat.
+
+**Results stay private** (creator 7's footage).
+- **Identity, similar-coat test, run before any GPU time: PASS** (`identity_negative.py`, CPU 6 min,
+  `experiments_prior/c70/identity_negative_cat85_0068.json`). 0 of 40 real frames of the grey and white cat-85 are
+  accepted as creator 7's cat. Their similarities run from 0.13 to 0.31, against the threshold of 0.330 (the same as
+  c70's identity check). Creator 7's own held-back real frames had a median of 0.610. No cut-out was empty.
+  So the identity check tells creator 7's cat from a similar-coated cat.
+
+### Shape-prior run from the Body tab cat: STOPPED at round 40, the four legs were gone after the first round (2026-12-11, 20:45 EST; user: "Yes, allow it")
+
+**By eye (shape pictures, no turntable since the run stopped):** the start went in as the Body tab cat (four legs,
+head, upright tail). After one round of fitting (200 steps) the whole body had become a block: no head, no tail, one
+leg piece. By round 40 it was a long body with two leg pieces, the same as creator 7's earlier copy started from a ball.
+
+**Job 13075428** (a10, cluster-h006): 1 h 35 min of the 7 GPU-hours approved. `prior_watch.py` stopped it by the
+rule written before the run.
+- **Start (file 000): 4 legs** [2, 4, 5, 5, 4]: the loading worked (65 tensors from the start, 3 averaged into the
+  one instance code, 94 skipped by rule, the coat among them).
+- **Round 30: 2 legs; round 40: 2 legs.** Stop rule met.
+- **Every round** (`cluster/prior_rounds.py`, CPU): file 000 has 4; files 001 to 004 have 1; from then on 1 or 2,
+  never 3 or more. Picture sheet and counts: `experiments_prior/c70/after_stop/rounds.{jpg,json}` (cluster only).
+- No end checks were run (turntable, judge, IoU, identity): the run stopped before them, as planned.
+
+**Was the start turned the wrong way for creator 7's cameras?** Checked because the first-round change was so
+large. **No sign of it.** `cluster/start_alignment.py` (CPU) projects a body through a footage's starting cameras
+(`01-canonical.npy`) in its rest pose and compares the outline with the real outline of every 4th frame, ignoring
+size and position. It also tries the body turned about the vertical axis in 45-degree steps.
+- **The start on creator 7's cameras:** median outline match 0.45 as loaded, best 0.48 (turned 180 degrees).
+- **The Body tab cat on its own footage's cameras** (the start's home, where it worked): 0.51, best 0.55 (45
+  degrees).
+- **Creator 7's own earlier copy on the same cameras:** 0.30, best 0.42 (135 or 315 degrees).
+
+  The start sat about as well on creator 7's cameras as on its own. The measure is coarse, though: it spreads only
+  0.33 to 0.55, and no body has a clear best turn.
+- **Sizes agree:** the start is 0.28 long, and creator 7's earlier copy 0.29 at round 40.
+
+**What it means (by the meaning set before the run):** stopped at round 40, so tries on creator 7's existing footage
+end; filming new footage is the only try left on this line.
+
+**Not settled:**
+- The start did not survive even one round. That fits "this footage fuses the legs", but it also fits "Lab4D's first
+  rounds wipe any start", since all per-frame poses begin at rest and the outlines pull hard at first.
+- **A control would tell them apart:** the same start on the Body tab cat's own footage, 5 rounds, about 0.3
+  GPU-hours (not run; needs the user's word).
+  - If the start keeps its legs there, creator 7's footage is to blame.
+  - If it loses them there too, the start method never got a fair test.
+- **Either way, creator 7's cat still needs new footage:** its earlier copy, started from a ball, never grew legs
+  either.
+
+**Results stay private** (creator 7's footage). Nothing was sent to creator 7.
+
+### Control: the same start on its own footage (plan, 2026-12-11, 20:55 EST; user: "Run the control"; rules written before it runs)
+
+**Question:** did creator 7's footage wipe the four-legged start, or do Lab4D's first rounds wipe any start?
+
+**Run:** the same start (the Body tab cat's body, skeleton and skinning, coat left out) fitted to the Body tab cat's
+**own** footage (`cat-pikachu-0`, held back 28 to 46 as in its own run). The flags and the 120-round
+learning-rate schedule are the creator-7 run's. Training stops once file 005 (the shape after 5 rounds) is saved.
+- `cluster/run_cat_prior_control.sbatch`
+- GPU: about 0.3 hours, capped at 40 minutes.
+
+**Rules:**
+- **Start (file 000):** 3 or more legs, or the loading failed and nothing is read.
+- **Reading:** the median leg count of files 001 to 005 (`cluster/prior_rounds.py`).
+  - **3 or more:** the first rounds do not wipe a start whose footage agrees with it. Creator 7's footage wiped it.
+    The stopped run's reading stands: new footage is the only try left for creator 7's cat.
+  - **2 or fewer:** the first rounds wipe even a start on its own footage. The start method never got a fair test.
+    The stopped run says nothing about creator 7's footage, and any fix to the method (such as holding the shape still
+    for the first rounds) is a new plan that needs the user's word.
+- **By eye:** the picture sheet of files 000 to 005. Do the head and tail survive round 1?
+
+**Limits:** this footage made the start, so it is the easiest case for the start. That is the point: if even this
+case loses it, the method loses any start.
+
+### Control result: the start loses its legs on its own footage too; the creator-7 test was not fair (2026-12-11, 21:10 EST)
+
+**Rule reading: median 2 legs over files 001 to 005, so the first rounds wipe even a start on its own footage.** The
+start method never got a fair test, and the stopped run says nothing firm about creator 7's footage. "New footage is
+the only try left" is withdrawn as a conclusion. It remains likely (see below) but is not shown.
+
+**Job 13078134** (a10, cluster-h003): 16 min 38 s, about 0.28 GPU-hours. It stopped itself once file 005 was saved.
+- **Loading:** 68 tensors loaded, 94 skipped by rule (the coat among them).
+- **Leg counts:** file 000 4 [2,4,5,5,4]; 001 2; 002 1; 003 2; 004 2; 005 2 [2,3,2,2,2].
+- Sheet and counts: `experiments_prior/control/rounds.{jpg,json}` (cluster).
+
+**By eye, the two runs differ in degree:**
+- **On its own footage:** the body swells in round 1 and the leg pairs merge, but the upright tail and the cat
+  outline survive. By round 5 the side view shows leg bumps again.
+- **On creator 7's footage:** the whole body, tail and head included, became a block in round 1. Its legs never came
+  back in 40 rounds.
+
+So the footage matters too, but the method is the first problem: Lab4D's first rounds reshape a start whatever the
+footage. All per-frame poses begin at rest and the cameras are rough, so the quickest way to match the outlines is to
+change the body.
+
+**What could still be tried (not planned, needs the user's word):** hold the start's shape still for the first
+rounds (body, skeleton and skinning not trained) while the cameras and per-frame poses settle onto it, then release
+it. One try only:
+- first a check on the Body tab cat's own footage, about 0.3 GPU-hours;
+- then creator 7's footage, under the same stop rules.
+
+**Why new footage stays likely needed:** creator 7's footage still fails the footage check, and its copy started from
+a ball never grew legs.
+
+**Results stay private.** Nothing was sent to creator 7.
+
+## Held-shape start (plan, 2026-12-11, 21:40 EST; user: "Plan it"; rules written before any GPU time)
+
+**Question:** if the four-legged start's body is held still while the cameras and per-frame poses settle onto it,
+does it keep its legs once it is let go? First on its own footage, then on creator 7's.
+
+**Why it might work:** in both runs so far the body changed at once. Every frame's pose begins at rest and the
+cameras are rough, so in round 1 the quickest way to match the outlines was to reshape the body. With the body
+held, only the cameras and poses can move. If they then match the outlines, the body has less reason to change
+once it is let go.
+
+**How (Lab4D patch, `cluster/apply_hold_patch.py`; full diff in `cluster/lab4d_prior.patch`):**
+- `--hold_rounds N`: for the first N rounds the body's tensors get no update at all. Their gradients are dropped
+  before clipping, so they also cannot trigger Lab4D's "large gradient" resets. After the hold, their learning rate
+  rises from 0 over `--hold_ramp` rounds (2, like Lab4D's own warm-up), then follows the normal schedule.
+- **Held** (43 tensors): the shape network, the instance code, the skeleton's bone lengths, scale and shift, and the
+  skinning. The rest-joint template is not trained in Lab4D anyway.
+- **Trained from the start:** cameras, intrinsics, per-frame poses, coat, appearance codes, feature and visibility
+  fields, overall size and edge sharpness.
+- With the default `--hold_rounds 0` nothing changes for other runs.
+
+**Rule H (CPU, `cluster/hold_dry_check.py`): PASS on both footages** (Body tab cat, creator 7;
+`experiments_prior/hold/hold_dry_check_{bodytab,c70}.json`):
+- H1: all 43 body tensors are held, and nothing else is.
+- H2: the factor is 0 through the hold, 0.0025 at the first ramp step, then rises to 1.
+- H3: one step with every gradient at 1 leaves the held tensors unchanged and moves all the others.
+- H4: the ramp's scaling lasts one step only; the scheduler restores the normal rate.
+
+**Settings:** hold 10 rounds, ramp 2, same flags and 120-round schedule as the earlier runs, coat left out as
+before. Ten rounds is when the Body tab cat's own run, started from a ball, first had four legs.
+
+**Step A: Body tab cat's own footage** (`cluster/run_cat_hold_check.sbatch`; stops itself after file 020, about
+50 minutes, capped at 1 h 10).
+- **Hold works:** files 001 to 010 all have 3 or more legs. If not, the patch failed; stop and report.
+- **Step A PASS:** median leg count of files 013 to 020 (the body free at full rate) is 3 or more
+  (`cluster/hold_verdict.py`; tested on four made-up runs, all sorted correctly).
+- **If A fails, stop:** holding the body does not keep its legs even on its own footage, and step B is not run.
+
+**Step B: creator 7's footage, only if A passes** (`run_cat_prior.sbatch c70 cat-pikachu-0-fg-skel-heldout-r120
+10`; log `fg-skel-hold-r120`; at most 7 hours).
+- Same automatic stop rules as before: start under 3 legs, or 2 or fewer at both round 30 and round 40.
+- Same end checks as the earlier plan: rest shape 3+ legs at round 120 with nothing loose; turntable judge PASS; V3
+  IoU 0.85+; identity informative (start floor); V2 colour half reported; one look by eye (four separate legs, face,
+  tail, nothing floating; creator 7's coat with no orange; creator 7's build, not the Body tab cat in a grey coat).
+
+**What each result means (set now):**
+- **A fails:** the hold does not help in Lab4D; tries on creator 7's existing footage end.
+- **B stopped, or B fails by eye:** tries on creator 7's existing footage end for good. No further variants (other
+  hold lengths, ramps or starts) on this footage.
+- **B passes by eye:** the hold was the missing piece. Using it on other cats, and anything sent to creator 7, wait
+  for the user's word.
+
+**One try only.** If B fails, the next step for creator 7's cat is new footage (a slow circle round the cat).
+
+**Chance (my guess):** A passes about 55%. B keeps 3+ legs to the end about 25%. B passes by eye about 10 to 15%:
+creator 7's footage still fails the footage check, and its build and coat must also come out right.
+
+**GPU:** A about 0.85 hours (cap 1 h 10); B at most 7 hours, run only if A passes. At most about 8.2 hours in all.
+**Nothing submitted until the user approves.**
+
+**Results stay private** (creator 7's footage).
+
+### Held-shape start, step A: legs kept after release, but the hold check FAILED by the written rule; why: Lab4D blurs detail at the start (2026-12-11, 23:05 EST; user: "Yes, allow it")
+
+**By eye (shape pictures, files 000 to 020):** after the body is let go (rounds 13 to 20) it stays a clean cat: four
+separate legs, head, upright tail. The control, without the hold, swelled into a block. But while the body was held,
+the saved shape still went blocky in rounds 1 to 3 (1, 1, 2 legs) and came back by round 8 (4 legs).
+
+**Job 13079612** (a10, cluster-h000): 50 min 57 s, about 0.85 GPU-hours. "hold: 43 of 160 groups for 10 rounds,
+then a 2-round ramp"; loading as in the control.
+- **Legs by file:** 000: 4. Held (001 to 010): 1, 1, 2, 3, 3, 3, 3, 4, 4, 4. Ramp (011, 012): 4, 4.
+  Free (013 to 020): 4, 4, 4, 3, 4, 3, 4, 4.
+- **Written verdict:** hold check FAIL (files 001 to 003 under 3); free median 4.0; **STEP A FAIL** by the rule, so
+  step B was **not submitted**.
+
+**Why the held body's saved shape changed (CPU checks, `cluster/vis_check.py`):**
+- **The hold held:** the shape network's weights at round 10 equal the start's exactly (largest change 0.0).
+- **Not the visibility mask:** every saved checkpoint gives the same leg count with and without it, and the round-1
+  to round-3 meshes are complete closed surfaces.
+- **The cause is Lab4D's coarse-to-fine schedule** (`dvr_model.set_progress`): the shape network's position encoding
+  starts at 60% of its frequencies and reaches full detail only at step 4,000 (round 20). File 000 is saved before
+  that schedule first runs, so it shows full detail. From round 1 on, the same body is read with the fine detail
+  turned down, so thin parts such as legs merge into a block, and they come back as the detail rises.
+- **My hold check assumed the saved shape depends only on the held weights.** That assumption was wrong. The rule
+  was meant to catch a broken patch, and the patch was not broken.
+
+**What this changes in the earlier readings:**
+- The "legs gone after one round" in the creator-7 prior run and in the control was, at first, this blur and not yet
+  a changed body. Training the body while the detail was turned down then let it change. Without the hold, the
+  control's body drifted (the swollen block persisted to round 5). With the hold, the body was released at round 10
+  (detail about 80%) and kept its legs.
+- The rest-shape leg counts at round 40 and later (the 8-run sorting) are unaffected: the schedule is over by
+  round 20.
+- **Mechanism, restated:** a start's thin parts are lost because Lab4D trains them while it can only see a blurred
+  version of them, not because the footage forbids them. Creator 7's own run, started from a ball, never grew legs,
+  so its footage may still be too weak.
+
+**Step B is not run without the user's word.** The written rule says stop. The core reading (legs kept once
+released, median 4) passes, and the failed part checked an assumption that turned out wrong. If B runs, it uses the
+settings that passed in A (hold 10, ramp 2), unchanged, with the stop rules and end checks of the plan.
+**GPU so far:** 0.85 of the 8.2 hours approved.
+
+### Held-shape start, step B on creator 7's footage (2026-12-11/12): FAILED by eye and by the turntable judge
+
+- **The user's word:** "Yes, run step B" (2026-12-11), after step A's written rule said stop. Job 13081081,
+  `cluster/run_cat_prior.sbatch c70 cat-pikachu-0-fg-skel-heldout-r120 10`, the same settings as step A
+  (hold 10 rounds, ramp 2). Started 22:44 EST on cluster-h008, about 2.3 minutes per round. The patch held 43 of
+  160 parameter groups, and the prior loaded 65 tensors.
+- **Round checks (written rule: stop if files 029 and 039 are both 2 or fewer):** start 4 legs, file 029 2,
+  file 039 3. **The rule did not fire; the run goes on to round 120.**
+- **Every round (`experiments_prior/hold/stepB_r40`):** 0:4, 1 to 3: 1, 1, 2 (blur), 4 to 10: 3, 3, 3, 3, 4, 4, 4.
+  Then, **at release:** 11 to 15: 1, 16 to 30: 2, 31 and 32: 3, 33 to 38: 2, 39: 3. Step A at the same rounds kept 4.
+- **By eye at file 039:** a funnel-shaped block, wide at the top, with one leg-like point at the front and one at the
+  back. The tail has merged into the back. The 3 at file 039 comes from a small extra piece in one cut. Detail is
+  full from round 20, so this is the real shape, not blur. **The body falls apart in the first rounds after release
+  on this footage, as the unheld starts did.** The end checks at round 120 decide the run.
+
+**End checks (job finished 04:18 EST on 2026-12-12, 5 h 33 min; outputs in
+`experiments_cat/cat-c70/fg-skel-hold-r120`, kept on the cluster, private):**
+
+| Check (written in the plan) | Step B | Creator 7's own copy (`fg-skel-heldout-r120`) | Result |
+|---|---|---|---|
+| Rest shape, legs at round 120 (3+, nothing loose) | 3 (slabs 2, 2, 3, 3, 3), nothing loose | 2 | pass, narrowly |
+| Turntable judge (legs 0.20+, tail 0.25+, loose under 4 frames) | legs 0.52, tail 0.19, face 0.25, **loose 36 of 48** | legs 0.00, tail 0.19, face 0.54, loose 12 | **FAIL** (tail, loose) |
+| V3 held-back outline overlap (0.85+) | 0.953 (baseline 0.625) | 0.948 | pass |
+| Identity (start floor) | renders 21 of 21 accepted, median 0.477; the start 0 of 21 (0.207): informative | 21 of 21, 0.462 | pass |
+| V2 colour half (reported) | PSNR in the outline 20.7 (baseline 12.4), LPIPS 0.245 (0.281) | 18.9, 0.265 | reported |
+| **By eye (turntable sheet, one look)** | see below | | **FAIL** |
+
+**By eye:** a black-and-white patched body with no orange, so the coat is creator 7's, not the Body tab cat's grey.
+But:
+- **A large blob still floats** above the back in most views. It is bigger than in creator 7's first copy, and is the
+  same loose piece the earlier note traced to the turntable, not the rest shape.
+- **Two leg stumps** (front and back), not four separate legs. The judge's paw points land on the stumps, which is
+  why its legs share rose from 0.00 to 0.52.
+- **No face:** the head end is a smear.
+- **A thin tail-like spike** shows only in side views.
+
+**Verdict, as set before the run:** step B fails by eye, so **tries on creator 7's existing footage end for good.**
+No further variants (hold lengths, ramps or starts) on it. The held start moved the copy a little (more leg points,
+rest shape 3 against 2), but it did not give it a cat's shape from new angles, and the loose blob got worse.
+
+**What this says:**
+- On the Body tab cat's own footage, holding the body through the blurred rounds keeps its legs (step A).
+- On creator 7's footage, the body falls apart in the first rounds after release (file 011: 1 leg). So **the footage
+  itself pulls the legs in**, not only the blur. That fits the footage check it failed before any run, and the
+  earlier finding that its own copy, started from a ball, never grew legs.
+- **The next step for creator 7's cat is new footage:** a slow circle round the cat, as written in the plan. Asking
+  for it, and anything sent to creator 7, wait for the user's word.
+
+**GPU:** step A 0.85 h + step B 5.56 h = **6.41 of the 8.2 hours approved.** Nothing else queued.
+
+## Fifth outside review: GPT-6.3 Astra Pro after step B (2026-12-12; nothing changed on the page)
+
+The user said "consult GPT 6.3 astra highest effort". GPT-6.3 Astra with the effort slider at its top ("Pro"), in the
+user's own ChatGPT (chat "Review research experiment"; the workspace has no Consultation project now). The prompt was
+text only: no names, no creator, no images, no repository (`reports/gpt_consult_2026-12-12/prompt.md`; a condensed
+answer is `answer_summary.md` there; both git-ignored). It worked 4 min 48 s and read public Lab4D at e629766, the
+same revision as ours.
+
+**Its verdict:** step B failed and the stop rule stands. Ask the creator once for a slow orbit. Treat fitting a
+rigged four-legged mesh as the leading alternative. In its words, stop making the optimizer responsible for
+discovering whether a cat should have four legs. It says our reading goes too far: A and B differ in the cat's
+proportions, motion, cameras, number of videos and coat. B shows the donor's body transferring and then being
+broken by fitting cat D, not that better footage alone would fix it.
+
+**Its claims, checked:**
+
+| # | Claim | Check | Result |
+|---|---|---|---|
+| H1 | The fg mesh export keeps only the largest connected piece | our Lab4D copy (e629766): `nerf.py` `extract_canonical_mesh` passes `apply_connected_component=True` for "fg"; `geom_utils.marching_cubes` keeps the largest | **Holds.** Our "no loose 3D piece" (rest-shape check, step B) was guaranteed by the export. Withdrawn above. The blob's origin is unknown. |
+| H2 | Bone-length and skinning codes are per video even with single_inst | `pose.py` line 381: `num_inst = len(frame_offset) - 1` for `log_bone_len`; `prior_load.json` | **Holds.** Cat D's two clips each have a bone-length and skinning code. Our loader filled both with the donor's code (the three "mean code" tensors), so the transfer was right, but after release the two clips may drift to different skeletons. |
+| H3 | Colour uses the same trunk as the shape, so fitting the coat can reshape the body | `nerf.py` lines 209-211: `rgb = self.rgb(cat[xyz_feat + colorfield, appr])`, with `xyz_feat` from the shape trunk | **Holds.** Once the trunk is released, cat D's black-and-white patches pull on the same weights as the shape. A cause to test, not a finding. |
+| H4 | Other schedules move during the release | `model.py` `set_progress` | **Holds:** camera prior 0 by step 800; skeleton prior and Gaussian-mask prior fall linearly to 0 at step 4000 (about 0.45 at round 11); eikonal weight rises 1 to 100 (log) by 4000; beta_prob 1 to 0.2 by 2000. The same applied in step A. |
+| H5 | Public Lab4D decays linearly, not cosine | `trainer.py` line 222: `anneal_strategy="linear"` | **Holds; my prompt said cosine, wrongly.** At round 11 the rate is about 92% of peak. |
+| H6 | The alignment numbers look inconsistent | my own record | **My wording:** 0.45 is the unturned score and 0.48 the best turn (180 degrees). Its wider point stands: the template on its own cameras only reaches 0.51, so this check is weak. |
+| H7 | MegaDescriptor-L-384 is CC BY-NC 4.0 | the model card, read by a fetch helper | **Holds** (non-commercial, like SuperAnimal). Fine for this private research; not "open" in the strict sense. |
+| H8 | ReWild4D's code is now public, non-commercial, no tools for a new video | the repository, read by a fetch helper | **Holds:** Gaussian-Splatting licence (research and evaluation only); the README covers only its released datasets. |
+| H9 | A rigged cat under CC BY on BlendSwap, with walk and run cycles | fetch helper: "Rigged and animated Cat" (blend 18519), CC-BY 4.0, Blender 2.7x, 22.8 MB | **Holds** (not downloaded or opened; mesh quality not checked). Gemini's review (2026-11-29) pointed the same way. |
+| H10 | TripoSR is MIT | the model card | **Holds.** |
+
+**Its odds (its own, stated as low-confidence guesses):** given a good orbit of a standing cat, a full pass 10-25% with
+plain Lab4D and 20-40% with the held start (30% central); 5-15% if the cat walks. A rigged-mesh fit: 30-55% on the
+existing footage, 50-75% with an orbit, but days to weeks of building. ReWild4D 20-40% (non-commercial). TripoSR shapes
+5-15% directly.
+
+**Its ranked steps:** (1) a check of the saved checkpoints, no new training, 0.15-0.6 GPU-hours: the body extracted
+without the largest-piece filter at full detail at rounds 0, 10, 20, 40 and 120 (only every tenth is saved), the
+round-10 held body projected through its fitted cameras and poses (torso against paws against the gaps between legs,
+per clip), and rays traced through the blob; (2) ask the creator once for an orbit and check it before any GPU;
+(3) one held-start Lab4D run on footage that passes (5.5-6.5 h); (4-5) a rigged-mesh prototype and then a full fit;
+(6) TripoSR shapes. If the orbit run fails, retire unconstrained Lab4D as the main method.
+
+**What I take from it:**
+- **The stop rule stands:** no more training runs on cat D's existing footage. A look at saved checkpoints is not a
+  training run.
+- **H1 changes a reading:** the blob may sit in the body itself, not come from posing. The checkpoint check would
+  tell, on the cluster's CPU or GPU, within its 0.15-0.6 hours.
+- **The next real try is not another Lab4D variant.** Either new footage (one orbit, checked first), or a rigged
+  four-legged mesh fitted to the footage (bigger build, better odds on existing footage by its estimate). Both need
+  the user's word; any message to the creator needs the user's approval of the text.
+- The rest-shape leg count stays only as an early stop: step B showed a 3 can be a failed cat.
+
+### Orbit ask to creator 7: sent (2026-12-12; user: "Draft the orbit ask", then "Send it")
+
+- **The ask:** one Bilibili message, 248 characters, in the private creators file, with the reasons for each part.
+  It is sent from the user's account only after the user approves the text.
+- **What it says:**
+  - The 3D copy from the walking clips is not good enough to send yet, because the legs merge.
+  - The request: one unbroken take, about a minute, walking all the way round the standing cat (the back
+    included), phone at its height, whole body with paws and tail in frame.
+  - Any Thursday is fine, one try is enough, and a few steps by the cat are fine.
+  - No promise that it will work.
+  - The same terms as before: the video is used only to build the copy and stays private.
+- **When footage arrives:** the footage check runs on the CPU before any GPU time is asked for. It needs one unbroken
+  take of 40 s or more, 7 of 8 sectors round the cat, a face, the feet and the tail seen, and enough frames kept by
+  Lab4D's motion filter (a slow orbit moves little). If the check fails, no GPU time is asked for. If it passes, the
+  run is the held start (hold 10, ramp 2) with the same end checks, and its GPU time needs the user's approval.
+- **Sent** from the user's account on 2026-12-12 at 09:31 (Bilibili's clock), as approved, 248 characters, once. No
+  reply yet. Creator 7 had written earlier that their home is small. A circle in place needs little floor space.
+
+## Pet Studio kit check (2026-12-14; the user's assignment file and kit; CPU only)
+
+The kit tests a fixed Lab4D surface against a second, synchronized camera that stayed out of fitting. It also
+includes a legacy audit of the old frames.npz files and two optional patches. The protocol, results and commands
+are in `~/Downloads/pet-studio-2026-12-14/experiment/` (outside the repository).
+- **Decision: no GPU run.** No paired or calibrated capture exists, and no new footage. The paired test checks
+  placement on a fixed surface, so it cannot repair the fused rest shapes that failed the copies.
+- The kit's tests pass 44/44 and its fixture reproduces exactly. Both patches apply cleanly to the pinned commit; they
+  were not run on private data, because there is no candidate walk to compare with v25.
+- **Legacy audit (same camera, RGB-only holdout):** Pikachu's Body tab copy has 2 of 75 frames flagged. Both are a
+  few pixels bridging a narrow gap between the paws in front views, IoU 0.98, so ambiguous, not fusion. The flag rate
+  does not sort pass from fail: creator 5 (pass) 19%, own cat 1 (fail) 5%, creator 7 (fail) 19%, held start 10%.
+- Multi-video exports needed an adapter (split per video): the private `cat_eval.py` writes every video's raw ids.
+- Smallest missing piece: new footage (the orbit asked of creator 7, or two synchronized phones and a board).
+
+## Still stretches in creator 7's footage: a screen (plan, 2026-12-14; user: "you should really try that")
+
+**Idea (the user's):** while the cat holds still and the phone moves, one phone is many cameras. Creator 7's
+hand-held video (v1, 1 min 45 s) has the cat sitting for about half of it. Those stretches were never used.
+
+**Screen (CPU only, cluster login node, nothing downloaded or sent, frames stay on the cluster):** frames at 2 per
+second from both videos, contact sheets with timestamps, read by me. A stretch **qualifies** if all of these hold:
+- the cat keeps one pose for at least 15 s unbroken (head turns allowed; no standing up or lying down);
+- the camera goes at least about half way round it: within the stretch, both the face side and the back or tail
+  side are seen;
+- the whole cat is in frame and no person is in it.
+If one qualifies, the next step is measuring camera travel from the background (OpenCV on the cluster), and then a
+plan for a copy with one side of the circle held out. That copy needs GPU, so it needs the user's approval. If none
+qualifies, this route ends for the current footage.
+
+**Camera travel, measured from the picture (2026-12-14, OpenCV SIFT + essential matrix, 6 frames a second,
+tools/orbit_travel.py, results in experiments_studio/still/travel2_*.json):**
+- **S1 (16.5-42.0 s):** the camera turned **458° and 469°** round the vertical at two focal-length guesses (0.72 and
+  0.9 of the frame width): more than one full circle. 5 of about 140 steps had no reliable pair and were counted as no
+  turn, so this undercounts slightly. The camera looks down at 17-72°. The turn runs smoothly through the whole stretch,
+  matching the sheets (front, left, behind, right, front, round again).
+- **S2 (49.5-64.6 s):** 100-120°, about a third of a circle.
+- Caveat: the cat is in the picture, so its head turns add a little error; the two focal guesses agree to 11°.
+- **Screen verdict: S1 passes.** It is the first stretch in any creator's footage where the camera goes fully round a
+  still cat. It was never used: the copies so far were fitted on walking stretches.
+- **Proposed next step (GPU, needs the user's OK):** one Lab4D run of the cat on S1 (sitting body, not a walking body),
+  with the views from behind (29-32 s) kept out of fitting. Pass: by eye, the held-out back view matches the real one
+  (shape and coat), and the turntable judge passes. About 4 GPU-hours on one A10, at most one adjustment.
+
+## Still-stretch copy (S1), run approved by the user 2026-12-14 ("Yes, run it")
+
+Set before any result:
+- **Data:** creator 7's v1, 16.5-42.0 s, as its own copy `cat-c72` (run_prep.sbatch with CLIPDIR/CLIP, 15 frames a
+  second, thinned to at most 260 if the filter keeps more; box 730,140,1710,780 on the first frame).
+- **Held out:** the usual middle block (filtered frames floor(0.375 N) to floor(0.625 N), about 26-32 s: left-back,
+  behind and right-back). Unlike every earlier copy, **every data loss** is zeroed there (outline, colour, depth,
+  flow, features), not colour only: new Lab4D flag `--heldout_all` (off by default; backups
+  model.py/config.py.before_heldout_all). The camera for those frames still comes from the preprocessing's estimate,
+  as a calibrated held-out camera would. Small leak: flow from the neighbouring frames points into the block.
+- **Run:** run_cat_creator.sbatch's 120-round schedule, skel-quad, plus `--heldout_all`. Budget about 4 GPU-hours,
+  at most one adjustment.
+- **Pass (both needed):** (1) by eye, the renders at the held-out frames show the cat's back as in the real frames:
+  a rounded sitting body, the dark saddle and tail where they are, no smear or hole; (2) the turntable judge passes.
+  The held-out outline IoU is reported but is not a gate. **Fail** otherwise; then this footage route ends unless the
+  failure is clearly the held-out camera (the render is right but shifted), which is the one allowed adjustment.
+
+**Preparation (2026-12-14/15):** 383 frames at 15 a second, the motion filter kept 172 (V0 passes; box 904 px);
+outlines clean by eye, V1 steadiness 0% jumps; first-guess camera span 156° (V1 passes). Held-out block = filtered
+frames 64-106 = raw 164-260 = **27.4-33.8 s** (left-back, behind, right-back). 0.7 GPU-hour (stages a and b).
+
+**The one adjustment, used before training (reason recorded first):** Lab4D's first-guess canonical cameras
+(`01-canonical.npy`) jump between neighbouring frames (12 jumps over 20°, up to 147°) and net only -140° round the cat,
+while the room-tracked cameras (`00.npy`) turn 527° and the cat-tracked ones (`01.npy`) 420°, smoothly (largest step
+6° and 13°), in line with the OpenCV measure (about 460°). With every loss held out, the held-out frames' cameras
+come only from this first guess, so a jumpy guess would sink the test for a reason that is not shape.
+`tools/smooth_canonical.py` replaces the rotations with 01's, turned once into the canonical frame (the turn that
+agrees with the most first-guess frames, 45 of 172 within 30°); the cat's position in each frame is kept. Result:
+largest step 13°, 385° round, the camera above the cat (median 29°). Original kept as `01-canonical.orig.npy`.
+- Side finding: **every** prepared copy has these jumps in its first-guess canonical cameras (pass and fail alike:
+  c05 13, Body tab cat 6, c07 11, c00 46), so the jumps alone do not explain the failures. No further adjustment
+  is allowed in this run.
+
+- **Time:** earlier 120-round runs took 5.2-5.6 hours, so the run limit is 6.5 hours, not the 4 first estimated (job 13219124 cancelled while still queued, resubmitted). Expected total about 6 GPU-hours with preparation; the user was told.
+
+**Result (2026-12-15): FAILED the pre-set held-out check.** Training 5.3 h, total 5.9 GPU-hours with preparation.
+- **By eye, held-out frames (27.4-33.8 s):** the real frames show the cat's back and side from behind; the renders
+  show a smeared, stretched blob with the tail pointing up, as if seen from another direction. Not the cat's back.
+  Outline IoU there 0.59, below even the nearest-used-frame baseline (0.61); on the fitted frames 0.98.
+  Identity check on held-out renders: 9 of 43 accepted (real frames 28 of 43).
+- **By eye, turntable (not a gate, recorded as observed):** a whole, coherent cat all the way round: the right face
+  markings, the rounded body and dark saddle, a striped tail, no loose pieces or holes. The best-looking copy of
+  creator 7's cat so far (c70 was a faceless smear). But the back coat is a grey smudge, the tail stands up
+  where the real one lay on the floor, and the hind legs are not separate.
+- **Inference:** the held-out renders and the turntable disagree, so the held-out frames' cameras (or their pose)
+  were most likely wrong, which this test cannot separate from shape error. The one adjustment was already used
+  on the cameras, so by the rule this footage route ends here. The turntable judge was not run: the check it would
+  gate had already failed (and it looks for four separate paws, which a sitting cat does not show).
+- Outputs (private, cluster): experiments_cat/cat-c72/fg-skel-heldall-r120/.
+
+**Outside review of the missing rear feet (2026-12-15, GPT-6.3 Astra through the OpenAI API MCP server, text only,
+scrubbed; prompt and answer in reports/gpt_consult_2026-12-15/):** dominant cause, its judgement: the footage does
+not constrain the folded hind feet as separate shapes (48%), then a skeleton/deformation mismatch with a sitting
+pose (25%; the raised tail is its main clue), cameras or deformation at the back (13%), coarse-to-fine bias (7%),
+masks (4%), export dropping pieces (3%). Cheapest tests: (A) the existing model's shape without the largest-piece
+filter, at several thresholds, posed into side-view frames, with the hind-leg bones drawn; (B) a CPU visual hull
+from the outlines to see whether the silhouettes even require a paw bump; (C) only if B shows one, at most 1
+GPU-hour of a static (no articulation) fit. Separate rear feet through a full turntable it rates 10-20% from this
+footage; a loaf sit may honestly look like a rounded rear. Its advice: stop unless A or B shows paw evidence;
+new footage would need a low, near-floor orbit with the hind paws exposed. Nothing run on it yet.
+
+**GPT's checks A and B (2026-12-15, user: "Yes, run them"; tools/shape_checks.py, one short GPU job, about 3 min;
+outputs in experiments_cat/cat-c72/fg-skel-heldall-r120/shape_checks/):**
+- **A, the shape without the largest-piece filter:** one piece at all three surface levels (-1%, 0, +1% of the size).
+  Nothing was dropped by the export. Rendered through each frame's fitted camera, it shows two front-leg stumps and a
+  smooth rounded rear with an upright tail: **the rear feet are not in the model's shape at all.**
+  94% of its points fall inside the real outlines (median over frames), so cameras and scale are read correctly.
+- **B, silhouette hull from the fitted root cameras:** inconclusive. Carving with the 90% rule leaves a fat
+  lemon-shaped lump with no head, ears or tail. The fitted cameras do not agree with each other closely enough to
+  carve thin parts, so the hull cannot say whether the outlines require a paw bump.
+- **Side finding:** at the held-out frames (raw 176, 215) the fitted camera sees the shape's face and top, while the
+  real frame shows the cat's back: about a half-turn wrong. This confirms the earlier inference that the held-out
+  failure was the camera there, not only shape.
+- **Verdict by GPT's own rule:** check C (a static fit, at most 1 GPU-hour) was conditional on B showing a paw
+  bump; it did not, so C is not run and the rear-feet question on this footage stops. Only new footage could
+  settle it: a low, near-floor circle with the hind paws visible.
+
+### The user's own cat: still-stretch screen (2026-12-15, "how about my cat"; CPU only)
+
+Same screen as creator 7's (contact sheets at 1 per second, then camera travel from the picture). All three clips:
+- **IMG_7068 (65 s, bedroom):** the cat sits or lies on the bed 19-27 s (seen from above and behind, hand petting
+  around it), crouches by the bin 43-53 s (left profile), sits facing the phone 56-60 s. Camera travel: 6° and 1°
+  (many pairs unreliable: close, dark, blurred).
+- **IMG_7070 (50 s, bathroom):** sits by the curtain 16-28 s facing the phone, half hidden by the toilet; camera
+  travel 19°. The rest is walking, petting and close-ups.
+- **IMG_7071 (14 s, stairs):** top-down on the stairs, then into the light; no still stretch with a moving phone.
+- **Verdict: no stretch qualifies.** The cat holds still in several places, but the phone stays on one side each
+  time (at most about 20°, against about 460° for creator 7). The rule from 2026-12-09 stands: a fourth copy of the
+  user's cat only with a new clip. Nothing on GPU.
+
+### The user's own cat, fourth clip IMG_7093 (2026-12-15; user: "impossible to make him stand up and still")
+
+- **Clip:** IMG_7093.MOV, 54,413,772 bytes, sha256 2ca16167...b3c00d2, 22.9 s at about 34 fps. Copied to
+  `data/own/try4/raw/` (same sha256); the Mac copy moved to the Trash. CPU screen only.
+- **What it shows (2 per second, by eye):** 0-5 s lying stretched on his side on the carpet, **all four legs
+  separate and in view** (a hand strokes him from 2.5 s); 5-8 s the phone goes over and behind him, dark and blurred;
+  9-11 s he has sat up; 13-19 s rolling on his back, pawing at the hand; 21-23 s lying on his side again.
+- **Camera travel in the still moments:** 0-5.4 s 10°, 9.4-11 s 3°, 20.8-22.9 s 10° (many pairs unreliable).
+  **No stretch qualifies:** he changes pose every few seconds and the phone goes round only during the blurred move.
+- **What it adds:** lying stretched on his side is the one pose of his where all four legs show apart. If he holds
+  it (asleep or dozing), a slow low circle round him then would be the clip to try. No GPU.
+
+### The user's own cat, fifth clip IMG_7094 (2026-12-15)
+
+- **Clip:** IMG_7094.MOV, 70,646,045 bytes, sha256 1c1b9dd1...6fa3a1, 21.1 s at 60 fps. Copied to
+  `data/own/try4/raw/` (same sha256); the Mac copy moved to the Trash.
+- **What it shows (2 per second, by eye):** 0-14.5 s he lies on the bed on his side, front paws stretched out, while
+  the phone moves: belly side (0-3 s), round over his back (4-9 s), then back past the belly to his face and front
+  (10-14 s). His head turns to follow the phone, his body stays put. From 14.5 s a finger covers part of the lens;
+  15-21 s close-ups as he gets up. The tail runs off the frame edge in many frames.
+- **Camera travel 0-14.5 s:** the phone goes about 110-140° one way, comes back, and goes on about 190-250° the
+  other way: **about 200-260° of the circle covered** (two focal guesses; no unreliable pairs), looking down 10-50°.
+- **Against the screen rule:** still pose 14.5 s (rule 15 s: just short); about two-thirds of the way round (rule:
+  about half: passes); face side and back both seen (passes); whole cat in frame: fails in part (tail cut at the
+  edge). **Borderline: the first of his clips worth considering, not a clear pass.** No GPU without the user's word.
+
+### The user's own cat, fourth copy from IMG_7094 (approved 2026-12-15: "Yes, run it")
+
+Set before any result:
+- **Data:** IMG_7094 0.0-14.5 s as copy `cat-c40` (run_prep.sbatch, CLIPDIR data/own/try4, 15 frames a second).
+- **Cameras:** before training, Lab4D's first-guess canonical rotations are replaced by the **room-tracked** ones
+  (`00.npy`) turned once into the canonical frame (`tools/smooth_canonical.py ... 00`); the cat lies still, so the
+  room and the cat share one frame. This is the run's one adjustment, made up front; original kept.
+- **Run:** the creators' 120-round schedule with almost nothing held out (2 frames' colour, so cat_eval still runs),
+  then a turntable. About 6 GPU-hours with preparation; no further adjustment.
+- **Pass, by eye only (no held-out side: the circle is too short to spare one):** the turntable is a whole,
+  recognisable long-haired tabby-and-white cat lying down, with his face, a coat that matches the filmed sides,
+  separate front paws, no loose pieces, holes or smears over the filmed two-thirds. The unfilmed third may be
+  invented and is reported, not judged. **Fail** otherwise; then his copies stop on these clips.
+- **Preparation (2026-12-15):** HDR tone-mapped; 218 frames at 15 a second, the filter kept 104 (V0 passes, box
+  1299 px; the cat often fills the frame and runs off its edge); outlines clean by eye, V1 steadiness 0%; first-guess
+  span 111° (V1 passes). Cameras: room-tracked 122° with no jumps (largest step 7°), first-guess canonical 11 jumps up
+  to 98°; replaced by the room-tracked rotations (47 of 104 frames agree with the turn; new largest step 7°).
+  Lab4D's room tracking gives less turn than the OpenCV measure (122° against 195-262°), probably its focal guess.
+  0.4 GPU-hour. Training job 13249068 (120 rounds).
+
+### Result (2026-12-15 23:40 EST): FAILED by eye
+
+Job 13249068, 120 rounds, 5.07 h training plus about 0.4 h preparation (about 5.5 GPU-hours).
+
+- **By eye (the rule):** fails. The turntable is one whole cat lying down, with a tabby-and-white coat that matches the filmed side, no loose pieces, and two separate white front paws (a first for his copies). But the face is not his: from the face side it is a small, soft face with no clear eyes, and from about 45° off the head is a see-through smear over the shoulder. The far third (dark, smudged back) was unfilmed and is not judged.
+- **Numbers (not the gate):** fitted-frame IoU 0.99, PSNR 28.6. The two colour-held frames are next to used frames (turn 2.5°), so they are not a real test: IoU 0.95. The identity check accepts both held renders (0.46 and 0.44 against a 0.37 threshold).
+- **Stop rule applied:** copies of the user's own cat stop on these clips. A fifth try only on the user's word and with a new clip.
+
+## Creator 7's circle clips arrived (2026-12-17): footage check PASSED, CPU part only
+
+Same cat as before by eye (dark saddle, black cap, ringed tail). Two 4K clips at 60 fps, private, copied to
+`data/creators/c07/orbit/raw/` with matching sha256; the Mac copies moved to the Trash.
+- **orbit_163128.mov** (82.4 s, 499,528,953 bytes, sha256 bd85cb44...b76a36b): 0-2 s walks; **2-12 s stands almost
+  still with all four legs apart**, phone low, left side from behind to front-left, face to the phone twice; sits down
+  at about 12 s; 13-57 s sits, head mostly down, while the phone goes all the way round; 57-82 s the phone stays in
+  front (a hand strokes the cat at about 64 s). A finger covers the right edge at 14-19 s, not the cat.
+- **orbit_163301.mov** (58.2 s, 352,609,213 bytes, sha256 4afc3d74...bd9166ff): 0-29 s crouched, full circle started
+  from behind; 30-56 s sits and licks a front paw (second circle, good face views at the end). Never stands.
+
+**Camera travel** (tools/orbit_travel.py on 960-pixel copies, 6 a second, focal guesses 0.72 / 0.9; results in
+experiments_studio/still/travel_orbit_*.json):
+
+| Stretch | Turn | Directions of 8 | Steps without a pair |
+|---|---|---|---|
+| 163128, 0-12 s, standing | 97° / 119° | 4 (at 0.72) | 0 of 69 / 1 of 71 |
+| 163128, 13-81 s, sitting | 405° / 453° | 8 / 8 | 23 of 345 / 32 of 359 |
+| 163301, 0-29 s, crouched | 230° / 271° | 6 / 7 | 0 of 154 / 0 of 157 |
+| 163301, 0-56 s, all | 504° / 572° | 8 / 8 | 4 of 303 / 5 of 313 |
+
+The phone is low: mostly 0-30° above level, against 17-72° in the old sitting stretch.
+
+**Against the rule of 2026-12-12:** one unbroken take of 40 s or more: pass (82 s). 7 of 8 directions: pass. Face, feet
+and tail seen: pass. Frames kept by the motion filter (V0: at least 60): **not checked, it needs a GPU**; it is the
+first step of any run.
+**Limits:** the cat stands for only about 10 s and a quarter to a third of a circle, left side only. The right side and
+the full circle are sitting views, where the hind legs are folded.
+
+**Proposed run (needs the user's OK):** orbit_163128 0-57 s, the held start as written on 2026-12-12 (hold 10, ramp 2,
+same end checks), stopped after preparation if the filter keeps under 60 frames. One change from that text, made up
+front: the jumpy first-guess cameras are replaced by smooth measured ones, since c72's held-out cameras were half a
+turn wrong. About 6.5 GPU-hours. If it fails, unconstrained Lab4D is retired as the main method, as already written.
+
+## Circle-clip copy cat-c73 (approved 2026-12-17: "Yes, run it")
+
+Set before anything was submitted:
+- **Data:** orbit_163128, 0-57 s, 15 frames a second, at most 260 after the motion filter (every other one dropped above
+  that). Box 446,106,828,846 on the first frame.
+- **Start:** held four-legged body, `cat-pikachu-0-fg-skel-heldout-r120`, hold 10, ramp 2, 120 rounds, skel-quad, coat
+  left out: step B's settings unchanged.
+- **Held-back colour:** the frames at **42-48 s** (left side, sitting), not the usual middle block. Reason: the middle
+  block here is the only time the right side is filmed, so holding its colour back would leave that side invented. The
+  left side is also seen while it stands. Outlines are still used there, as in every copy before c72.
+- **Cameras, the run's one adjustment, made up front:** first-guess canonical rotations replaced by the cat-tracked
+  ones (`01.npy`; the room-tracked `00.npy` if 01 has gaps or a step over 30°), turned once into the canonical frame.
+  New check, because c72's were half a turn wrong in places: the resulting camera side must match what I see by eye
+  at 0 s (behind), 7 s (left), 17 s (front), 24 s (right), 36 s (behind), 45 s (left), 56 s (front), within 60°. If not,
+  the one turn is computed from these labels instead.
+- **Stops before training:** under 60 frames kept, cat too small, unsteady outline (V0, V1). **Stops in training:**
+  start under 3 legs, or 2 or fewer at both round 30 and round 40 (prior_watch).
+- **Pass (all):** by eye, the turntable frozen at a **standing** frame (about 7 s) is one whole cat with four separate
+  legs, its face, its own coat on both sides, a tail, and no loose pieces, holes or smears; and the turntable judge
+  passes on that same turntable (legs 0.20+, tail 0.25+, loose under 4 of 48 frames).
+- **Reported, not gates:** a second turntable frozen at a sitting frame, rest-shape legs, V3 outline overlap, colour,
+  identity.
+- **Fail** otherwise: then unconstrained Lab4D is retired as the main method, with no more variants on these clips.
+- **Budget:** about 6.5 GPU-hours, at most 8.
+
+**Preparation (2026-12-17, 0.53 GPU-hour: jobs 13328238 and 13328400):**
+- 855 frames at 15 a second, the filter kept 355, thinned to **178** (V0 passes; box 996 px). Outlines clean by eye on
+  all 16 sheet frames, all four paws outlined apart while it stands; V1 steadiness 0%; first-guess span 178° (passes).
+- **Cameras against the by-eye labels** (`cluster/cam_sides.py`; degrees off at 0, 7, 17, 24, 36, 45, 56 s):
+
+| Cameras | Off the label | Largest step |
+|---|---|---|
+| Lab4D's first guess | -176, -6, 24, 3, 17, -64, 27 | 71° (18 steps over 20°) |
+| Cat-tracked (01), most-agreed turn | -23, -9, -56, -95, -130, 118, -24 | 34° |
+| **Room-tracked (00), most-agreed turn (used)** | **-4, -3, 19, -32, 18, -19, 5** | **13°** |
+
+  01 breaks the 30° step limit, so the written fallback 00 is used: 99 of 178 first-guess frames agree with its turn
+  (45 of 172 for c72), net 553° round the cat. The first guess had the opening view half a turn wrong (front for
+  behind), the same kind of error seen in c72. No label turn was needed. Original kept as `01-canonical.orig.npy`.
+- Held back: 16 frames, raw 630-720. Turntables at raw 105 (standing) and 475 (sitting).
+- **Training job 13328901** (`cluster/run_cat_orbit.sbatch c73 cat-pikachu-0-fg-skel-heldout-r120 10 630 720 105 475`).
+- **Job 13328901 failed after 11 s, before any training:** the cluster's scratch clean-up of 2026-12-16 (about 12:56) had
+  deleted old-dated files from the environments (env-lab4d: 945 conda and 38 pip files, among them Python's own
+  `codecs.py`). Restored from copies already on the cluster (`cluster/env_repair.py`: package cache, sister
+  environment; 740 checked by sha256, 54 licence and metadata files had none recorded), nothing downloaded; the run's
+  imports all load. Same command resubmitted as **job 13329594**. Code, models, checkpoints and footage were not
+  touched. Still damaged, not needed here: env-a2s, env-judge (partly), env-puppeteer, and public sample data.
+- **Rounds 0-16 (job 13329594, about 2.3 min a round):** leg count 4 at the start, 1-3 in the blurred rounds 1-7, 4 at
+  rounds 8-10 (held), then **1 from round 11**, the round of release. By eye (`cluster/rest_views.py`, side, top and
+  front drawings of rounds 0, 10, 11, 13, 16) the body did not collapse: it grew plump with short leg bumps, and the
+  tail swung from upright to hanging below the feet. The counter cuts its slabs just above the lowest point, which
+  is now the tail tip, so it counts the tail.
+- **Change to the in-training stop rule, written at 18:20 EST before round 30 exists:** the counter's "2 or fewer at
+  rounds 30 and 40" is replaced by my look at the same drawings at rounds 30 and 40: stop (scancel) only if both show
+  fewer than three separate leg bumps under the body. The watcher process is ended so it cannot stop the run on the
+  tail. The pass rule at the end is unchanged.
+- **Rounds 30 and 40, by eye (19:20 EST):** both drawings show a plump body with a rounded head, front leg bumps, a
+  long hind limb stretched down and back, and a thin tail apart from it. Horizontal cuts (`cluster/leg_slices.py`)
+  agree: at round 30 (23% up) and round 40 (33% up) four separate pieces, two side by side at the front (the front
+  legs), one at the rear left, and the long rear one. Three or more leg bumps at both, so **the run goes on.** The old
+  counter would have stopped it (1 leg at both, measuring the tail and the long limb).
+- **Result (2026-12-17 23:28 EST): FAILED by eye; the turntable judge passed.** Job 13329594 ran 5.82 h (training 120
+  rounds, scoring, identity, two turntables, judge). With preparation, **6.35 GPU-hours** (estimate 6.5, limit 8).
+  - **Standing turntable (raw 105, the gate), by eye:** one whole cat with no loose pieces or holes, a tail, and a
+    face with its dark eye patches seen from the front left. The filmed left side carries the cat's own coat and two
+    clearly separate front legs, a first for this cat. Two things fail the written rule. (1) The right side, never
+    filmed while the cat stood, is a plaid-like blur over about 150° of the turn, with the face gone and the legs
+    indistinct. (2) One hind leg is stretched to about twice its length and hangs below the other feet, ending in a
+    point (the real cat's hind leg was stretched back at that moment, but ends at the floor).
+  - **Turntable judge on the same video:** legs 0.35 (0.20+), tail 0.40 (0.25+), loose 0 of 48 frames: PASS. Face 0.10
+    (not a gate). The rule needs both, so the copy fails. The judge does not see blur or a limb's length.
+  - **Sitting turntable (raw 475, reported):** clean all the way round: own coat on both sides, front paws, tail on
+    the floor, no smear. The head is bowed, so the face is only seen from above. A thin spike lies beside the tail
+    (the stretched limb, folded). The cleanest full turn of any cat so far.
+  - **Numbers (reported):** held-back 16 frames (sitting, left side, up to 28° from the nearest used view): overlap
+    0.98, PSNR 26.7, LPIPS 0.23, against 0.71, 12.5, 0.33 for the baseline: passes. Identity: 16 of 16 held-back
+    renders accepted (median 0.57, threshold 0.36; real frames 0.68; the trial's 0 of 16, so the check is
+    informative). Rest-shape counter: 4 at round 10, then 1 from round 20 to 120 (it measures the hanging limb).
+  - **By the written rule:** unconstrained Lab4D is retired as the main method; no more variants on these clips.
+    Nothing was sent to the creator. Files: `experiments_cat/cat-c73/fg-skel-hold-r120/` on the cluster.
+
+### After cat-c73: a thank-you draft and an outside read (2026-12-17, late)
+
+- **Thank-you to creator 7: drafted, not sent** (user: "Draft it"). Private file `reports/creator7_thanks_2026-12-17/`.
+  It thanks them for the two clips, says the sitting copy turns all the way round (sent with it: the sitting turn
+  only), says plainly that the standing one failed (right side guessed and blurred, one hind leg stretched), asks for
+  no more filming, promises nothing, and repeats that the video stays private. Sending needs the user's approval.
+- **GPT-6.3 Astra through the local OpenAI MCP tool** (user: "use the mcp tool to consult openai astra 6.3 ultra").
+  Model `gpt-6.3-astra`, web search on, text only, scrubbed prompt (`reports/gpt_consult_2026-12-17/`). The tool has no
+  effort setting, so "ultra" could not be chosen: it ran at OpenAI's default effort.
+  - **Its verdict:** stop training unconstrained Lab4D (about 95% sure of that decision); deliver the sitting
+    turntable; allow one short rendering-only session on the trained copy before writing off the standing view; next
+    route a rigged domestic-cat template with fixed topology, fitted to the standing frames with floor contact and
+    textured from the footage.
+  - **Its odds:** right-side colour recovered from the trained copy 30-45%; a passing standing turn by rendering
+    changes alone 3-8%, with under 1 GPU-hour 5-12%; another similar Lab4D run 5-15%; a fitted, textured template with
+    manual corrections 65-80% (5-12 days, 2-10 GPU-hours). These are its guesses, not measurements.
+  - **It corrected my guess about the blur:** Lab4D's foreground colour does not take the viewing direction. It takes
+    the place on the body and a per-frame appearance code. Its ranking for the blur: wrong body-to-rest mapping on the
+    unseen side in the standing frames 50%, the standing frame's appearance code asked about a side it never saw 30%.
+    For the long leg: wrong hind-limb shape learned under ambiguous evidence 43%, wrong skinning 30%. It names the
+    missing floor-contact constraint as the most conspicuous gap.
+  - **Code claims checked against the checkout used (e629766): 6 of 6 hold.** Foreground field `num_freq_dir=-1`,
+    `appr_channels=32` (`multifields.py` 80-81); -1 gives an empty embedding (`embedding.py` 42-43); the appearance
+    code is read per frame (`nerf.py` 200); bone lengths are per instance and averaged over mirror pairs (`pose.py`
+    490-492); `skel-quad` builds a `SkinningWarp`, the dense field belongs to the composed type (`warping.py`);
+    skinning adds a learned correction (`skinning.py` 107-119).
+  - **Not checked by me:** its repository and licence list (SMALify MIT but the SMAL model non-commercial;
+    AnimalAvatar CC BY-NC; ReWild4D non-commercial; 3DAnimals MIT; gsplat Apache-2.0; a CC BY rigged cat on
+    BlendSwap). To be checked before any of them is used.
+  - **Its rendering-only checks (15-40 GPU-minutes by its estimate):** render the standing pose with a sitting
+    frame's appearance code; render grey shape and depth without colour; colour by rest-space position; compare the
+    rest shape, its posed version and the render; switch off the learned skinning correction; try other standing
+    moments. Not run: GPU time and any look outside the written pass rule need the user's word.
+
+### Rendering-only checks on cat-c73's trained copy (approved 2026-12-18: "Run the checks")
+
+Rules written before any render. No retraining, no change to the saved copy. These are GPT's checkpoint tests 1, 2, 3,
+5 and 6, cut to what fits the budget.
+
+- **Budget:** at most 1.0 GPU-hour in all, at most two jobs (the checks, then one final turntable only if a setting
+  passes by eye). Tool: `cluster/render_checks.py`, job `cluster/run_cat_render_checks.sbatch`.
+- **Settings, fixed list, 16 views each (every 22.5°, 256 px), colour, surface direction, rest-space position, depth:**
+  1. Standing moment raw 105 with its own colour code (the failed view, as the baseline).
+  2. The same pose with the colour code of a sitting frame: raw 475 (the clean sitting turn), raw 365 (filmed from
+     the right), raw 675 (filmed from the left), and the mean code of all sitting frames.
+  3. The sitting pose raw 475 with the standing frame's colour code (the swap the other way).
+  4. Four other standing moments (kept frames nearest raw 45, 75, 135, 165), each with its own code and with raw
+     475's code.
+  5. The learned skinning correction switched off: standing raw 105 and sitting raw 475.
+  Also, on the CPU: the rest shape at round 120 drawn from the side, top and front.
+- **What each reading means (decided now):**
+  - Colour swap makes the standing right side clean, and the swap the other way spoils the sitting right side: the
+    blur is the colour code. If the right side stays blurred in every swap: it is the shape or the body-to-rest
+    mapping.
+  - Surface-direction picture of the standing right side smooth with a face and legs, but colour blurred: colour or
+    fine mapping. Melted without colour too: shape or mapping.
+  - Rest-space position picture: smooth on the standing left side and the sitting right side, but broken into bands
+    or jumps on the standing right side: the mapping is wrong there. Number: mean change of rest-space position from
+    pixel to pixel inside the outline, right-side views against left-side views.
+  - Long hind limb present in the round-120 rest shape: learned shape. Absent there but present in the standing
+    picture: pose or skinning. Gone with the skinning correction off: the correction.
+- **Pass (all):** one setting, meaning one standing moment and one colour code for the whole turn with no per-view
+  choices, whose 16 views by eye meet the rule written before the run: one whole cat, four separate legs (a hind leg
+  clearly longer than the others or hanging below the feet fails), its face, its own coat on both sides, a tail, no
+  loose pieces, holes or smears. Then a 48-frame turntable of that setting must pass the turntable judge and the same
+  look. A pass is reported as chosen after the fact out of the settings tried, never as the copy's plain result.
+- **Stop:** if no setting passes at 16 views, no final turntable is rendered, the standing view is written off on
+  this copy, and the sitting turn is what there is. Nothing beyond this list: no colour baked onto a mesh, no mixing
+  of poses or codes between views, no further settings.
+- **Run (2026-12-18, job 13336398, 19 min 55 s = 0.33 GPU-hour):** 17 settings, 16 views each (the list above, plus
+  the sitting pose with its own code at the same views as a baseline). The script was dry-tested on the CPU first: it
+  loads all 162 tensors, the colour-code swap changes the code (largest change 7.8) and undoes exactly, the skinning
+  correction switches off and back. Standing moments used: raw 42, 74, 105, 135, 166. Sitting colour codes: raw 475,
+  363, 677 and the mean. Numbers: `cluster/render_checks_stats.py`.
+- **Result: no setting passes; the standing view is written off on this copy.** No final turntable was rendered and
+  the second job was not used. c73 has now used 6.68 GPU-hours.
+  - **The blur was the colour code, and a rendering choice removes it.** With any of the four sitting codes the
+    standing pose's right side shows the cat's own clean coat, at all five standing moments. The swap the other way
+    spoils the sitting pose's right side in the same plaid way. So the standing frames' codes never learned that side,
+    which is the second cause on GPT's list (30%), not its first (wrong mapping, 50%).
+  - **The mapping and the shape of that side are sound.** Rest-space position: smooth everywhere, no bands; step
+    between neighbouring pixels 0.21-0.22 (median) and 0.29-0.35 (90th percentile) in every setting, left and right
+    alike, with no jumps (0.0% over 5). Surface direction: a smooth whole body with legs on the right side.
+  - **The long hind leg is in the learned rest shape.** The round-120 rest shape, drawn from the side, has the limb
+    reaching down and back to about twice the front legs' length and ending in a point (it is there from round 40).
+    It shows in all five standing moments and in every colour setting, hanging below the other feet. A rendering
+    change cannot shorten it. This is what fails the rule.
+  - **The learned skinning correction is not the cause of either flaw:** switched off, the pictures change by 0.3-0.5
+    grey levels of 255.
+  - **By eye, best setting (standing raw 105 with raw 475's colour code):** one whole cat, own coat on both sides, two
+    separate front legs, one hind leg of normal length, a tail, no loose pieces or holes. Fails on the over-long
+    hind leg. The face from the right is soft, with no eyes.
+  - **What this changes:** the standing failure is now one flaw, not two. The remaining one is anatomy, which is what
+    a body with fixed leg lengths and paws held to the floor would address. The colour-code finding carries over to
+    any later Lab4D turntable: draw a frozen pose with the code of a frame that saw the side being shown.
+- **Thank-you to creator 7: sent (2026-12-18, user: "Send it").** From the user's account on Bilibili: the approved
+  text (170 of 500 characters, checked in the box before sending) at 01:04:53 EST and the six-view still of the
+  sitting turn at 01:05:34 EST. Bilibili's own record shows each once. The standing sentence had been corrected after
+  the rendering checks (the reason is now the over-long hind leg, not the blur). The creator answered within a
+  minute that there is no need to be so careful, that the videos may be used freely, and to say what is needed. The
+  user's rule on privacy is unchanged by that: results stay private until the user says otherwise.
+
+## Creator 7's cat, walking on the page cat's body (approved 2026-12-18: "Start it"; rules written before any run)
+
+**Why.** The user asked how to make creator 7's cat better and whether it can walk. It cannot: its copy (cat-c73) only
+replays standing still and sitting, and its standing body has one over-long rear limb. The user chose the quick route:
+the page cat's body and version 25 walk, unchanged in shape and motion, wearing creator 7's coat and face. Agreed
+beforehand: the build is the page cat's, not this cat's own; the walk is version 25's; the face may be soft.
+**Private:** local files only. Nothing goes on the page, the mirror or any link; the page stays at version 25.
+
+**The cat's markings, listed from five real frames (raw 105, 400, 475, 560, 677) before any transfer:** white base;
+grey tabby cap over the top of the head and the ears; a grey tabby band behind the shoulders, running down each side;
+grey tabby from the middle of the back over the rump into a fully grey, ringed tail with a dark tip; front legs, chest
+and belly white; the left hind leg grey-striped below the thigh with a white paw (the right hind leg is not seen
+standing). Stocky build.
+
+**Method (round 1).**
+1. On the cluster, from the trained cat-c73 copy (no training): a rest mesh, its UV layout, a coat from the colour
+   network with a sitting frame's colour code (raw 475, the clean one), and a photo coat painted from the 180 real
+   frames through the copy's own cameras and poses (`cat_photo_texture.py`, as for the Body tab cat).
+2. The page cat's mesh (body and grafted head, as on the page at version 25) is bent onto one standing pose of the
+   copy and each of its texels takes the copy's coat at the closest point (`home_coat.py`'s transfer). Texels that no
+   frame saw, that sit far from the copy's surface or that land on the copy's over-long rear limb take a smooth fill
+   from the reliable fur around them.
+3. A local copy of the page loads the two new textures (body, head). Renders: a turn of the rest pose and the
+   version 25 walks.
+
+**Checks (all must pass; written before any run):**
+1. **Markings in place, by eye:** on 8 views round the rest pose, set beside the real frames: the cap, the shoulder
+   band on both sides, the back-to-rump patch and the ringed tail are where the list above puts them; chest, belly and
+   front legs are white. Nothing is doubled, and the copy's over-long limb leaves no mark.
+2. **No blotches, seams or mask edge, by eye,** on the same 8 views and at the neck join. One number with it: at
+   least 60% of all texels are painted from the copy's coat, not filled (the page cat's own coat: 76%).
+3. **Identity, a number:** the identity check used for cat-c73 (same tool, same real frames, same threshold 0.356)
+   on 16 views of the turn. **At least 8 of 16 accepted as this cat.** Control: the same 16 views of the page cat in
+   its own coat must be accepted **at most 2 of 16** times; if more, the check cannot tell the coats apart, is void,
+   and is reported as void, not as a pass.
+4. **Face:** from the front and from both three-quarter views the head shows two eyes and a nose in place, nothing
+   doubled or on the side of the head. Soft is allowed; wrong is not.
+5. **Walk, by eye, on the local page:** walk 1 at 10 s and walk 3 at 15 s, from both sides, read as the same grey and
+   white cat with no mask and no blotch; no console errors. The walk itself is version 25's and is not re-judged.
+6. **Then the user's eye:** one before/after clip (page cat, creator 7's coat). No rating chore.
+
+**Stop rule.** At most two rounds. A round is one complete coat judged against checks 1 to 5. One change of method is
+allowed between the rounds; bug fixes inside a round are named. If round 2 fails, the work stops and is reported, and
+nothing more is tried without the user's word.
+**GPU cap: 2.0 hours in all**, counted from the job records. A job that could pass the cap is not submitted.
+**Not promised, and said to the user beforehand:** this cat's own build, its own walk, a sharp face.
+
+**Run record (2026-12-18).**
+- **GPU job 13358787** (`run_cat_c7coat.sbatch cat-c73 fg-skel-hold-r120 475 5`): done in 6 min 59 s = **0.116
+  GPU-hours** (cap 2.0). Rest mesh 413,234 -> 44,000 faces; UV atlas 2048 px; 171 posed frames; photo coat from 178
+  frames: outline against the masks IoU median 0.915 (lowest 0.826), 88.8% of texels seen within 60 degrees of
+  head-on, 96.1% seen at all, 4.8% with the network's colour only. Before it, `env-a2s` had to be repaired
+  (`env_repair.py env-a2s --write`: 742 files restored from the package cache, the scratch clean-up again).
+- **Laying the copy on the page cat (CPU, login node; tools `c7_shapes.py`, `c7_coat.py`).** `home_coat.py`'s rigid
+  fit put this copy upside down (its four starts assume the same cat), so the copy's standing frame (raw 105) is set
+  upright from its own "down" vector, head to the front, with no refinement (the refinement pitched it nose-down).
+  The automatic landmarks found the four paws but took the right ear tip for the nose and the rump for the tail tip,
+  so nose, ear tips, withers, back, tail base, tail middle, tail tip and rump were read off gridded pictures of both
+  cats (`c7_landmarks_r1.json`). Then: the copy laid on the page cat by seven body landmarks (one scale, a turn about
+  the vertical, a shift, paws on the floor: scale 0.864), the head moved as one piece by nose and ear tips (it is
+  lowered on the copy: 92 degrees), and the smooth bend (page cat to copy: median 3.4 mm, 90th percentile 7.1 mm).
+
+**Correction to the wording above, dated 2026-12-18, written after the first transfer had run and its turn picture
+had been looked at, before any check was scored.** Method item 2 and check 1 speak of "the copy's over-long rear
+limb" as something to be left out. The upright pictures and real frame 105 show that this limb is the cat's own left
+hind leg, stretched back in a stride, about 5 to 6 cm too long on the copy; frame 105 also shows the right hind leg,
+stepping forward under the belly, striped grey with a white paw like the left. Both hind legs' stripes therefore
+belong on the coat (the markings list above already says so for the left one). Nothing is cut out of the copy; the
+page cat's left hind leg is pinned to that limb's paw. Check 1's clause now reads: **no extra limb, nothing doubled,
+and no stretched smear along the left hind leg.** The markings list gains: right hind leg grey-striped below the
+thigh too (frame 105), its outer side at the thigh seen only while sitting (white haunch).
+
+**Fixes inside round 1 (named, as the stop rule asks; none is the change of method):**
+1. The first transfer (`experiments_c7/r1`, 93.6% of texels painted from the copy's coat) showed dark patches where
+   they cannot be: behind the right front leg and on the chest and neck. Cause: the copy's head hangs low beside its
+   chest and front legs, and in such a crease the closest point of a leg texel can lie on the head or the belly.
+   Fix: a texel whose closest point on the copy faces another way than the texel does (cosine of the two normals
+   below 0, full trust from 0.35) counts as unreliable and takes the fill, like an unseen one.
+2. Patchy rectangles on the chest, which no frame saw head-on: tried with a stricter "seen" (the best frame must
+   have seen the texel within about 60 to 75 degrees of head-on, not merely at all). Kept only if the pictures are
+   cleaner and the painted share stays over 60%.
+3. Check pictures (`c7_views.py`): 16 views round the rest pose at 512 px, camera 20 degrees above level, the coat's
+   own colours without the renderer's shading (as the copy's own renders are), the cat on black; the head from the
+   front and from 45 degrees to either side. The identity check (`c7_identity.py`, the same model, template frames and
+   threshold as `cat_identity.py`) reads those 16 views; its control is the same 16 views of the page cat in its own
+   coat. Camera height and shading were fixed here, before any identity number existed.
+4. Fix 1 and the check pictures on the fixed coat (`r1b`, 87.5% painted): the body reads as this cat from both sides,
+   but four things were still wrong, each traced before changing anything:
+   - **A grey patch on a lower front leg.** Real frames (clip 2 at 30 s and at 54.75 s) show both front legs white
+     and the right hind leg striped below a white haunch, so the patch is not the cat's: it is in the copy's own
+     coat (the lowered head and its shadow painted onto the legs behind it). Fix: on the front legs below the body
+     line and the chest between them only, a texel more than 12 lightness points darker than that part's white fur
+     counts as unreliable and takes the fill. Nowhere else: this cat's dark marks are real.
+   - **A dashed line down the white neck**, on the page too. Body texels under the head piece had been given one
+     median colour, and the body pokes through along the piece's cut edge. Fix: they take the colour of the shown
+     surface next to them.
+   - **The pink nose on the forehead.** The transfer had moved the head by the body mesh's own landmarks, but the
+     head the page shows is the head piece, which sits 3 to 5 cm away from that hidden head at the ear tips, and the
+     body mesh's "nose" is its front-most point, a forehead. Fix: the head is moved by the shown head's own nose (read
+     from its texture) and ear tips (`c7_face.py where`), and the head piece follows that move as one piece, blended
+     into the body's bend over 4 cm at its open edge.
+   - **No eyes.** Not a bug: the copy's standing head is lowered and its face is a blur. Left as it is for round 1.
+5. Two coat runs at once were killed twice by the login node (no error in the logs); runs are now one at a time.
+
+**Round 1 as judged (2026-12-18).** The coat is `experiments_c7/r1g`: every fix above, with the copy's smoother
+photo coat (`cat_tex_photo_soft.jpg`) in place of the sharper mix (`r1f`, `cat_tex_photo_detail.jpg`). The two were
+compared by eye on the same 16 views before any identity number existed: the sharper mix has more torn flecks on the
+left flank and nothing the smoother one lacks. An identity job for `r1f` (13360914) was cancelled while still
+waiting, so it gave no number. `r1g`: 85.8% of texels painted from the copy's coat, 2.1% unseen, 4.2% facing
+another way, 0.2% too far, closest point 2.5 mm at the median.
+
+1. Markings: **pass.** Beside real frames of both clips (clip 1 at 1 to 13 s, clip 2 at 30 to 56 s): dark cap with
+   the white blaze, the grey shoulder band on both sides, white flanks, the saddle over the rump running into a grey
+   tail, white front legs, chest and belly, the left hind leg grey down to a white paw, the right hind leg dark
+   below a white haunch. Nothing doubled, no extra limb, no stretched smear on the left hind leg. Not carried over:
+   the rings on the tail (it is plain grey) and the stripes inside the shoulder band.
+2. No blotches or seams: **pass on the number (85.8% against 60%), marginal by eye.** A ragged bright strip remains
+   on the left flank where the white fur meets the saddle (it is white on the cat too; the ragged edge is the
+   copy's), and a small dark fleck sits under the chin, seen only from the front and below.
+3. Identity: **pass.** Job 13361778 (3 min 49 s on one A10, 0.064 GPU-hours): 15 of 16 views accepted at 0.356,
+   median similarity 0.486 (lowest 0.30, the view from the front; highest 0.64). Control, the page cat in its own
+   coat on the same body and views: 0 of 16, median 0.194, highest 0.31, so the check is not void.
+4. Face: **FAIL.** No eyes: a soft blank under the cap with a pink nose, as expected of the copy's lowered head.
+5. Walk: **pass.** On the private local page (`?wear=`, a local-only switch in the scratch copy of the page; the
+   page itself is untouched): walk 1 at 10 s and walk 3 at 15 s from both sides. The coat stays put on the moving
+   body, no tearing at the legs, both textures load, no console errors.
+
+Round 1 fails on check 4 alone. GPU so far: 0.116 + 0.064 = 0.180 of 2.0 hours.
+
+**Round 2: the one change of method.** The face is painted onto the head piece from one real frame, by landmarks
+(`c7_face.py`): a phone camera is fitted to the eyes, nose and ear tips marked in the frame and found on the head
+piece, a smooth warp takes up what is left so each mark lands on its place, and texels that face that camera, are
+not hidden and lie inside an outline of the head drawn in the frame take the frame's colour, levelled to the coat
+round them. Body coat, body shape, head shape and motion are round 1's, unchanged. Honest timing: the tool was
+written during round 1, and its first runs (below) were made before this paragraph was written; no round 2 check
+had been scored when it was.
+
+Fixes inside round 2, named, each made on the head close-ups alone (no identity number, no walk):
+1. The frame first eyed (clip 2 at 53.25 s) was replaced by the sharpest of that stretch by measurement
+   (`c7_sharp_frames.py`: 53.95 s scores 143, 53.25 s scores 15) before any face was painted.
+2. First fit, a camera without perspective: marks off by 51 px, camera 2 degrees above level. The phone is a
+   hand's width from the head, so a pinhole camera with a phone's focal length replaced it.
+3. Second fit: one eye landed and the far half of the face stayed blank. The free fit had put the camera 50
+   degrees round to the cat's left: this cat's ears stand taller over its eyes than the page head's, and the fit
+   explained that by foreshortening the eyes. Fix: the ear tips count for little in the camera fit, and the camera
+   is looked for only in a range of directions read off the frame and written in the landmark file.
+4. The frame itself. In every frame of that stretch the cat is washing and its eyes are shut or nearly. Clip 1
+   has about a second (9.2 to 10.0 s) where it looks at the camera with its eyes open, which I had missed. The face
+   frame is now clip 1 at 9.47 s (`c7_face_lm2.json`): of the sharp frames kept there, the one with the mouth
+   nearest shut. It is seen face-on (the nose lies on the line square to the eye line), so the camera range is
+   within 12 degrees of face-on.
+
+**This is the last change to the face.** Whatever this run gives is round 2's coat, and it is judged as it stands
+against checks 1 to 5. If it fails, the stop rule applies: stop and report.
+
+**Round 2 as judged (2026-12-18).** The coat: body `experiments_c7/r1g/a2s_cat_tex_c7.jpg` (round 1's, untouched),
+head `experiments_c7/r2/a2s_graft_tex_c7face.jpg`. The last face run: camera 71 cm from the head, 2 degrees below
+level, 12 degrees to the cat's right of face-on (the edge of its range); the marks 22 px (5 mm) off before the warp
+(the earlier runs: 51 to 70 px); colour gain 0.95, 0.92, 0.92; 34% of the head's texels take the frame at more than
+half weight. Earlier face runs are kept beside it for the record (`r2_free`: free camera on the washing frame;
+`r2_side`: ranged camera on the washing frame; views `views_r2`, `views_r2b`), the judged views are `views_r2c`.
+
+1. Markings: **pass**, as in round 1. On the head the cap, the white blaze and the grey round the cat's right eye
+   now come straight from the frame. Still not carried over: the rings on the tail, the stripes inside the bands.
+2. No blotches or seams: **narrow pass.** The number is unchanged (85.8% against 60%). By eye there is no mask edge
+   round the painted face (it fades into the coat round it), no seam at the neck and no dark blotch on the body.
+   Three small flaws remain and are told to the user: the ragged bright strip on the left flank; a faint grey sock
+   with a thin outline low on the right front leg (what the white-front rule's 12-point threshold let through),
+   seen from the right in the walk; the small dark fleck under the chin, seen only from the front and below. None
+   of the three reads at a glance in the walk clip, which is why this is a pass and not a fail; a stricter reader
+   could call it a fail, and the user's eye on the clip decides.
+3. Identity: **pass.** Job 13362335 (3 min 27 s, 0.058 GPU-hours): 15 of 16 views accepted, median 0.510 (round 1:
+   0.486); the one refused is again the view from the front, now 0.35 against 0.356 (round 1: 0.30). Control: 0 of
+   16, median 0.194.
+4. Face: **pass.** The head piece faces 25 degrees to the cat's left of straight ahead, so the close-ups were taken
+   round the face as well as round the body (`c7_views.py`, `HEAD_AZ=70,25,-20`: face-on and 45 degrees to either
+   side of the face). Two open eyes and the nose are in place in all three, and from the front and the left
+   three-quarter of the body; from 45 degrees to the body's right (70 from face-on) the near eye and the nose show
+   in profile, as on a real head. Nothing is doubled or on the side of the head. Softer than the frame, not wrong.
+   The face is this cat's; the head under it is still the page cat's shape (broader, with its ears).
+5. Walk: **pass.** Walk 1 at 10 s and walk 3 at 15 s from both sides, and two five-second stretches (walk 3 from
+   12 to 17 s from the cat's left, walk 1 from 7.5 to 12.5 s from its right): the same grey and white cat
+   throughout, the face holds through the stride, both textures load, no console errors.
+6. The user's eye: the clip is `reports/creator7_walk_2026-12-18/before_after_walk.mp4` (left the page cat, right
+   creator 7's coat and face, same body, walk and camera; git-ignored, local only). **Pending.**
+
+Round 2 passes checks 1 to 5 (check 2 narrowly). **GPU in all: 0.116 + 0.064 + 0.058 = 0.238 of 2.0 hours** (jobs
+13358787, 13361778, 13362335). Nothing is on the page, the mirror or any link; the page stays at version 25. The
+`?wear=` switch and the camera's `look` option exist only in the scratch copy of the page used for these renders.
+
+Tools added for this task (`work/pets/cluster/`): `c7_shapes.py`, `c7_coat.py`, `c7_views.py`, `c7_identity.py`,
+`c7_face.py`, `c7_sharp_frames.py`, `run_cat_c7coat.sbatch`, `run_cat_c7ident.sbatch`, and the landmark files
+`c7_landmarks_r1.json`, `c7_face_lm.json` (the washing frame, not used in the judged coat), `c7_face_lm2.json`.
+
+What I got wrong on the way, for next time: I looked for a face frame only in the stretch where the face is
+largest (the cat washing, eyes shut) and nearly judged round 2 on it; the open-eyed second in the other clip was on
+a contact sheet I already had. And a camera fitted freely to five marks on another cat's head shape lands in the
+wrong place: give it a range read off the frame.
+
+## Creator 7's cat: the three small flaws (approved 2026-12-18: "Fix the small flaws"; rules written before any repair runs)
+
+**The user's word.** After the before/after clip the user answered "Fix the small flaws" and added "you need to keep
+consulting GPT astra 6.3 ultra for technical details". The two rounds above were used up, so this is a third piece
+of work on the user's word, with its own rules. The consult goes through the local OpenAI tool (model
+`gpt-6.3-astra`, text only, scrubbed); that tool has no effort setting, so "ultra" cannot be chosen there, and the
+user is told so.
+
+**The flaws, each traced on close-ups before anything was changed** (`c7_views.py` with `CLOSE=`, pictures in
+`experiments_c7/close_r2`; a second render with the body texture painted magenta shows what is on the body):
+- **A, left flank.** Inside white fur, a brightly lit, slightly bluish white meets cream white along a hard torn
+  edge with loose flecks. Both sides are white fur on the cat. Cause: the copy's photo coat is a patchwork of frames
+  with different exposure and nothing levels them.
+- **B, low on the right front leg.** The white-front rule filled the dark patch there, but the fill came out greyer
+  than the painted white round it, and a thin dark line traces the patch's old edge (texels just under the rule's
+  12-point threshold, half trusted).
+- **C, under the chin.** A dark fleck about 2 cm across with comb-like streaks, on the body's texture (magenta
+  render) right at the cut edge of the head piece. The throat is white on the cat.
+
+**Outside read on the repair (GPT-6.3 Astra, 2026-12-18, one question with the three traces and my draft plan).**
+Taken: (1) repair the three places only, with soft edges, and leave every other texel exactly as it is, instead of
+re-levelling all the white fur; (2) work from the colours before any picture file is written (the coat was re-run
+with its working values saved: `r1h`, `DUMP=1`); (3) for B and C, mark the bad texels with a two-level rule (start
+where 14 points darker than the part's white, grow through 6), add everything the earlier rule had filled, widen by
+6 mm, and keep all of it out of the donors before refilling; refill smoothly from clean white outside (a harmonic
+fill with a weak pull to the local white), blend only in a band outside the bad area, add no fine detail back;
+(4) for C, paint the body texels the head piece hides as throat, from body-side donors only; (5) for A, split
+lightness into a base that follows exposure steps (bilateral, 6 mm and 3.5 points) and a small detail, replace the
+base by one smooth white, keep 65% of the detail cut at 2.5 points, replace the colour cast; (6) measure on texel
+pairs fixed before the repair, and follow the very pairs that were bad; (7) write the picture once, at high quality
+without colour subsampling, with the gutter refilled from the nearest painted texel. Not taken, and why: a graph
+built on the mesh's own connectivity (the three places are single sheets with nothing else within 2 cm, so
+neighbours are taken by distance and must face the same way within 55 degrees; the throat is refilled whole); a
+seeded random-walk split of white from grey (inside three small places a three-way rule on lightness is enough:
+white, protected grey, unsure and left alone); a lossless picture (the page loads JPEG). Its claims are advice, not
+facts checked here; the checks below decide.
+
+**Method (`c7_clean.py`).** Body texture only; the head texture with the painted face is not touched.
+- Places, in the page cat's rest pose (metres): A the left flank, within 13 cm of (0.07, -0.11, -0.02), left of the
+  spine, full strength inside 10 cm; B the right front leg, within 9 cm of (-0.05, 0.08, -0.22), right half; C the
+  throat, within 6 cm of (0.0, -0.06, -0.30), shown and hidden texels.
+- B and C as in (3) and (4) above. A as in (5): only texels that are white (connected to fur within 8 points of the
+  place's white, through fur within 18), fading over 2 to 7 mm towards anything that is not; grey and unsure texels
+  keep their colour exactly.
+
+**Checks (all written before the repair runs). A place that fails keeps round 2's colours; the others stand.**
+- **F1, flank (A).** By eye on the same close-up: no torn edge, no flecks, the grey marks where they were. Numbers
+  on white texel pairs 3 to 6 mm apart, picked before the repair inside the full-strength zone: the share with a
+  lightness step over 8 falls by at least 80%; of the pairs that had a step over 9, at least 80% now have under 5;
+  the 99th percentile of steps is under 5.
+- **F2, leg (B)** and **F3, throat (C).** By eye on the same close-ups: no sock, no outline, no fleck. Numbers: the
+  repaired area's median lightness within 2 points of the clean white round it; under 1% of it more than 6 points
+  darker than that white; across the old edge of the bad area (pairs 2 to 4 mm apart) the 95th percentile of steps
+  under 3.
+- **F4, nothing else moved.** Outside the three places, and for grey and unsure texels inside them, the colours
+  before encoding are identical (largest difference 0). The head texture is the same file. By eye on the 16 views:
+  the markings are where they were.
+- **F5, identity.** At least 8 of 16 views accepted, as before, and the median not more than 0.03 under round 2's
+  0.510. A loose guard only: it cannot see a 2 cm fleck.
+- **F6, walk.** The same stills and stretches on the local page: none of the three flaws shows, nothing new shows,
+  no console errors.
+
+**Stop rule.** One method, this one. A fix made after the first complete result is seen is named; at most two such
+reruns. After that each place is kept or dropped by its own check, and the work stops and is reported. GPU cap
+unchanged: 2.0 hours in all (0.238 used); the repair itself needs none, the identity check about 0.06.
+
+**Amendments made before any result existed (2026-12-18).** The first version of the tool was stopped after ten
+minutes with no output (it had written nothing). Three things were changed before the first complete run, and are
+recorded here because the rules above were already written:
+1. Texels are about 7 per square mm, so a "3 mm median" taken over a texel's 64 nearest neighbours really covered
+   1.7 mm, and no two of them were 3 mm apart for the pair counts. Medians, fills and the flank's base now work on
+   1 to 2 mm cells of the surface, and pair partners are thinned first.
+2. Re-reading the magenta close-up: most of the chin fleck is on the body's texture, but a few mm of it sit on the
+   head piece's own lower rim. A fourth small place, **H**, was added: dark head-piece texels within 6 mm of the
+   shown throat and below the mouth take the throat's filled colour (2 to 5 mm blend). So the head texture is
+   written again from the judged file's pixels; F4 for it reads: every head texel not marked changed is identical
+   before encoding. H stands or falls with F3's close-up, and can be dropped on its own.
+3. B and C differ in one rule, because what was filled before is different in the two: on the leg the earlier fill
+   is the grey sock itself, so everything filled before is bad and only trusted paint may give colour; on the
+   throat the earlier fill is the clean cream round the fleck, so only dark texels and the ones the head piece hides
+   are bad, and any clean shown texel may give. Each place also fades out towards its own edge (B: also towards the
+   midline of the chest), so that no place ends in a hard line.
+
+**First complete result (2026-12-18, `experiments_c7/clean1`, 2 minutes on the login node, no GPU).** By eye on the
+same close-ups (`close_r2` before, `close_clean1` after) and the 16 views:
+- **Flank (A):** the torn cream patch and the loose flecks in the white are gone, the grey marks are where they
+  were. Numbers on the 30,000 fixed pairs: share with a step over 8 from 11.5% to 0%; 99th percentile 20.4 to 3.2;
+  all 2,757 pairs that had over 9 now under 5. Four things left, none of them the listed flaw, two of them mine:
+  a faint woven pattern in the close-up (my 2 mm cells showing through); thin bright rims and one bright crescent
+  hugging the grey marks (the old bright white survives in the 2 to 7 mm fade); the ragged line low on the flank
+  where bright white meets a duller white is still there (the duller white, lightness 50 to 58, fell under my
+  threshold of 54, was left alone as "unsure", and the fade protected the line); and the repaired white is flatter
+  than the fur round it.
+- **Leg (B):** no sock, no outline, no pale ring; the leg is one even tone. Repaired area's median lightness 38.5
+  to 54.9 against 55.0 for the clean white round it; share more than 6 darker 94% to 0%; step across the old edge
+  (95th percentile) 6.0 to 0.15. From the front-right the *left* front leg's inner side shows the same grey fill,
+  which I had not listed.
+- **Throat (C) and rim (H):** the dark comb-like fleck is gone. Repaired area 50.0 to 57.9 against 57.9; more than
+  6 darker 66% to 0%; step across the old edge 12.4 to 0.31. What is left is the old tone step where the white head
+  piece (about 85) meets the duller throat (about 58), now a straight hard line: H's fade was cut off at the height
+  limit I had put on it.
+- **F4:** largest difference outside the three places 0; where not marked changed 0 (body and head).
+The lightness scale, for the record: the body texture's "white" is not one level. Flank 62 to 88, leg 55, throat
+58 to 60, face about 85.
+
+**Second outside read (GPT-6.3 Astra, 2026-12-18, the four flank leftovers and my candidate fixes).** Its main
+point: the first run used lightness for three different questions at once (is this white fur; which exposure is it;
+how far to trust the repair), and that is where the leftovers come from. Taken for the rerun: (1) the base is read
+at each texel from the cells round it with a weight on likeness of lightness too (1.8 mm, 4 points, within 5 mm),
+so an exposure step is not blurred back into the detail; the smooth white is read continuously as well; (2) the
+duller white is white: a grey support is built first (median lightness under 40, grown through under 47, plus dark
+wisps joined to it within 3 mm) and everything else in the place is white fur at full strength, with no weight on
+lightness; the smooth white is recomputed over all of it (it becomes a gentle top-to-bottom gradient instead of a
+step); (3) the fade is by distance to that grey support only, 0.5 to 3 mm; (4) detail through a soft limit,
+2·tanh(0.85·d/2), so at most 2 points. Not taken: its preferred treatment of the mark edges, a white-fraction
+(matting) update with local white and grey levels and a choice between two white populations. It names the ways
+that goes wrong itself (a dull white read as half grey gets darker), and gives the short fade as the safe fallback;
+with one more run after this one, the fallback goes first. Its advice on softening the chin's tone step (a
+lightness offset on the body side fading over about 45 mm, checked in animation because it is baked into the body)
+is outside the three flaws and is put to the user as a next step, not run.
+
+**Rerun 1 of 2: the named fixes.**
+1. Flank: the four changes above. "Grey and unsure texels keep their colour" in F4 becomes "the grey support keeps
+   its colour exactly"; there is no unsure class any more. F1's numbers are read on the same 30,000 pairs as the
+   first run (re-created by the first run's rule; the "before" figures must reproduce), and reported as well on new
+   pairs over the newly treated duller white and over the place's fading edge.
+2. Rim (H): the height limit applies only to where dark texels may be picked, not to the fade round them.
+3. Leg: a mirrored place **B2** on the left front leg (within 11 cm of (0.035, 0.08, -0.22), left half), same
+   rule as B, own numbers, own close-up, dropped on its own if it fails.
+
+**Rerun 1 as seen (`experiments_c7/clean2`).** The first run's "before" figures reproduce exactly (11.5%, 20.4,
+2,757 pairs), so the 30,000 pairs are the same ones.
+- **Flank:** fixed pairs: share with a step over 8 to 0%, 99th percentile 3.2, all pairs that had over 9 now under
+  5. Over the duller white now treated (4,273 new pairs): 99th percentile 28.3 to 3.6. The woven pattern is gone and
+  the white has a fine fur-like grain; the torn patch, the flecks and the middle of the ragged line are gone. Two
+  things are wrong. (1) The grey marks' edges are cut hard and slightly scalloped, in the close-up and at the
+  16-view scale: the 0.5 to 3 mm fade replaced the soft, wispy outer half of every edge with flat white. The marks
+  are where they were, but they no longer look like fur edges; this is worse than the first run's thin rims. (2)
+  The ragged line survives where it runs into the place's fading edge (about 12 cm from the centre, low on the
+  flank), and the duller white is lifted by 21 points, so the fade there is a visible slope.
+- **Throat and rim:** the straight line is gone; the throat's fill now meets the chin in a soft curve. The old tone
+  step between head piece and throat remains, as expected.
+- **Right front leg:** as in the first run, clean. **Left front leg (B2):** repaired median 43.0 to 55.7 against
+  56.1; from outside it is clean, but its inner face, seen from the front-right, is still darker than the right
+  leg: B2's fade towards the chest was placed for a body centred on x = 0, and this body's midline sits near
+  x = -0.008, so the inner face got part strength.
+- **F4:** largest difference outside the places 0, where not marked changed 0, grey support 0.
+
+**Rerun 2 of 2 (the last): the named fixes.**
+1. Flank, fur next to the marks: no distance fade. White fur within 8 mm of the grey support is moved in proportion
+   to how white it is: by f x (smooth white - local white level), where f runs from 0 at the support's own
+   lightness (47) to 1 at the local white level (the base of the white fur well inside, 5 mm average), read on a
+   2 mm median. From 5 to 8 mm, and wherever f is 1, this goes over into the ordinary repair. So a soft edge keeps
+   its width and shape and only its white end moves; the frozen support and the fur beside it stay continuous. This
+   is the outside read's white-fraction idea with the grey end pinned at the support's edge (my simplification: no
+   local grey level, no choice between two white levels; where the local white level is read too high the fur is
+   moved too little, which leaves it as it was).
+2. Flank, size: full strength within 13 cm (was 10), fading out at 17.5 cm (was 13), so that the ragged line lies
+   inside. F1 is still read on the first run's 30,000 pairs.
+3. Left front leg: B2's fade runs from x = -0.005 to 0.009.
+**Which flank stands.** Rerun 2's, if it passes F1's numbers and, by eye, the marks' edges are as soft as in the
+original close-up with no torn edge left. Otherwise the first run's flank (it passed F1 as written; its leftovers
+are named above). Otherwise the flank keeps round 2's colours. No further reruns.
+
+**Rerun 2 as judged (2026-12-18, `experiments_c7/clean3`): this is the repaired coat.** Body
+`clean3/a2s_cat_tex_c7clean.jpg`, head `clean3/a2s_graft_tex_c7clean.jpg`; close-ups `close_clean3` (before:
+`close_r2b`), views `views_clean3`.
+- **F1, flank: pass.** By eye, close-up and 16 views: no torn patch, no flecks, no ragged line; the white runs
+  smoothly down to the belly with a fine fur-like grain; the grey marks are where they were and their edges are as
+  soft as in the original. One speck of the old cream, 2 to 3 mm, is left above the small loose piece of the
+  saddle. On the first run's 30,000 pairs (the "before" figures reproduce again): share with a step over 8 from
+  11.5% to 0.07%; 99th percentile 20.4 to 3.2; of the 2,757 pairs that had over 9, 99.2% now under 5. Over the
+  duller white now treated: 99th percentile 25.6 to 3.3. Over the place's fading edge: 9.9 to 4.9. The duller white
+  is lifted by 15 points on average and the bright white lowered by 5; the smooth white runs from about 75 at the
+  back to 66 at the belly. Fur beside the marks keeps its steps (99th percentile 39 to 29), as it should: those are
+  the marks' own edges.
+- **F2, right front leg: pass.** No sock, no outline, no pale ring: 38.5 to 54.9 against 55.0; more than 6 darker
+  94% to 0%; across the old edge 6.0 to 0.15. **Left front leg (B2): pass**, 37.9 to 55.8 against 56.1; more than
+  6 darker 96% to 0%; across the old edge 2.1 to 0.27; the two legs now match from the front and front-right.
+- **F3, throat and rim: pass.** No fleck; the throat meets the chin in a soft curve. 50.0 to 57.9 against 57.9;
+  more than 6 darker 66% to 0%; across the old edge 12.4 to 0.31. The old tone step between the bright head piece
+  and the duller throat is still there; it was not one of the flaws.
+- **F4: pass.** Largest difference before encoding: outside the places 0; where not marked changed 0 (body and
+  head); grey support 0. 25% of the body's texels changed (flank 235,095, legs 123,133 and 98,617, throat 70,090)
+  and 5,809 of the head's. The face is untouched (head close-ups from three sides).
+- **F5, identity: pass.** 15 of 16 views accepted, median 0.512 (round 2 in the same job: 15 of 16, 0.510); the
+  front view stays just under the line (0.336 against 0.356), as before. Job 13365236, 3 min 33 s.
+- **F6, walk: pass.** The same two five-second stretches on the local page with the repaired coat: none of the
+  flaws shows, nothing new shows, both textures load, no console errors.
+  `reports/creator7_walk_2026-12-18/flaws_fixed_before_after_walk.mp4` (left round 2's coat, right the repaired
+  one), `flaws_closeups_before_top_after_bottom.jpg`, `flaws_views_before_then_after.jpg`,
+  `flaws_fixed_turn_16_views.jpg` (git-ignored, local only).
+
+The stop rule is used up: two reruns, both named before they ran. **GPU in all: 0.238 + 0.059 = 0.297 of 2.0
+hours.** Nothing is on the page, the mirror or any link; the page stays at version 25.
+
+Still wrong and not touched, for the user to decide: the chest, legs and throat are a duller white (55 to 60) than
+the flank (about 71) and the face (about 85), so the head piece meets the throat in a visible tone step; the tail
+has no rings; the bands have no stripes; the build is the page cat's.
+
+What I got wrong on the way: I wrote "3 mm medians" without checking the texel density (7 per square mm), so the
+first tool was both wrong and too slow; I put a height limit on a fade and got a straight line; I placed a mirrored
+place by the number 0 instead of the body's midline; and the first rerun's short fade cut every mark's soft edge,
+which the outside read had warned about when it preferred the white-fraction treatment. Tools added:
+`c7_clean.py` (the repair), `c7_flaws.py` (a first measuring tool, superseded by the numbers `c7_clean.py` prints),
+`c7_views.py`'s close-up option, `c7_coat.py`'s `DUMP=1`.

@@ -1,0 +1,259 @@
+diff --git a/lab4d/config.py b/lab4d/config.py
+index c6fcaa8..0582f0d 100644
+--- a/lab4d/config.py
++++ b/lab4d/config.py
+@@ -56,6 +56,34 @@ class TrainOptConfig:
+     flags.DEFINE_string("load_suffix", "", "sufix of params, {latest, 0, 10, ...}")
+     flags.DEFINE_string("feature_type", "dinov2", "{dinov2, cse}")
+     flags.DEFINE_string("load_path", "", "path to load pretrained model")
++    flags.DEFINE_string(
++        "heldout_frames",
++        "",
++        "a,b: filtered frames a..b-1 (in time order) whose colour loss is zeroed",
++    )
++    flags.DEFINE_string(
++        "prior_path",
++        "",
++        "category checkpoint to start from (not a resume): tensors whose name and shape match are loaded, except "
++        "cameras, intrinsics, appearance codes and per-frame poses; instance codes start at the prior's mean code",
++    )
++    flags.DEFINE_string(
++        "prior_skip",
++        "",
++        "comma-separated name parts of further tensors not taken from --prior_path, e.g. colorfield.,fg.rgb.",
++    )
++    flags.DEFINE_integer(
++        "hold_rounds",
++        0,
++        "rounds at the start in which the body (--hold_params) is not trained, so cameras and poses settle onto it",
++    )
++    flags.DEFINE_integer("hold_ramp", 2, "rounds after the hold over which the body's learning rate rises from 0")
++    flags.DEFINE_string(
++        "hold_params",
++        "fg.basefield.,fg.sdf.,articulation.rest_joints,articulation.log_bone_len.,articulation.logscale,"
++        "articulation.shift,skinning_model.",
++        "comma-separated name parts of the tensors held still by --hold_rounds",
++    )
+ 
+     # accuracy-related
+     flags.DEFINE_float("learning_rate", 5e-4, "learning rate")
+diff --git a/lab4d/engine/model.py b/lab4d/engine/model.py
+index 1718cb3..a7ea01c 100644
+--- a/lab4d/engine/model.py
++++ b/lab4d/engine/model.py
+@@ -42,6 +42,21 @@ class dvr_model(nn.Module):
+             num_freq_t=0,
+         )
+ 
++        # held-back frames: colour loss weight 0, everything else unchanged
++        colour_keep = None
++        if config.get("heldout_frames", ""):
++            a, b = [int(x) for x in config["heldout_frames"].split(",")]
++            frame_mapping = np.asarray(data_info["frame_info"]["frame_mapping"])
++            num_raw = int(data_info["frame_info"]["frame_offset_raw"][-1])
++            colour_keep = torch.ones(num_raw, dtype=torch.float32)
++            colour_keep[torch.as_tensor(frame_mapping[a:b], dtype=torch.long)] = 0
++            print(
++                "heldout_frames: colour held back on %d of %d frames, raw ids %d..%d"
++                % (b - a, len(frame_mapping), frame_mapping[a], frame_mapping[b - 1])
++            )
++        self.register_buffer("colour_keep", colour_keep, persistent=False)
++        self.heldout_logged = False
++
+     def mlp_init(self):
+         """Initialize camera transforms, geometry, articulations, and camera
+         intrinsics for all neural fields from external priors
+@@ -393,6 +408,15 @@ class dvr_model(nn.Module):
+         config = self.config
+         loss_dict = {}
+         self.compute_recon_loss(loss_dict, results, batch, config)
++        if self.colour_keep is not None:
++            keep = self.colour_keep[batch["frameid"]]
++            loss_dict["rgb"] = loss_dict["rgb"] * keep[:, None, None]
++            if not self.heldout_logged:
++                print(
++                    "heldout_frames: first batch, colour loss zeroed on %d of %d samples"
++                    % (int((keep == 0).sum()), len(keep))
++                )
++                self.heldout_logged = True
+         self.mask_losses(loss_dict, batch, config)
+         self.compute_reg_loss(loss_dict, results)
+         self.apply_loss_weights(loss_dict, config)
+diff --git a/lab4d/engine/trainer.py b/lab4d/engine/trainer.py
+index f1cc640..c8b565b 100644
+--- a/lab4d/engine/trainer.py
++++ b/lab4d/engine/trainer.py
+@@ -1,4 +1,5 @@
+ # Copyright (c) 2023 Gengshan Yang, Carnegie Mellon University.
++import json
+ import os
+ import time
+ from collections import defaultdict
+@@ -39,6 +40,9 @@ class Trainer:
+         self.trainer_init()
+         self.define_model()
+         self.optimizer_init(is_resumed=is_resumed)
++        # start from a category prior (shape, skeleton, skinning); not a resume
++        if opts.get("prior_path", "") and not is_resumed:
++            self.load_prior(opts["prior_path"])
+ 
+         # load model
+         if is_resumed:
+@@ -188,6 +192,17 @@ class Trainer:
+             betas=(0.9, 0.999),
+             weight_decay=1e-4,
+         )
++        # --hold_rounds: optimizer groups of the body, held still at the start (see apply_hold)
++        names = {id(p): n for n, p in self.model.named_parameters()}
++        hold = [h for h in opts.get("hold_params", "").split(",") if h]
++        self.hold_idx = []
++        if opts.get("hold_rounds", 0) > 0:
++            for gi, g in enumerate(self.optimizer.param_groups):
++                if any(h in names[id(g["params"][0])] for h in hold):
++                    self.hold_idx.append(gi)
++            if get_local_rank() == 0:
++                print("hold: %d of %d groups for %d rounds, then a %d-round ramp" % (
++                    len(self.hold_idx), len(self.optimizer.param_groups), opts["hold_rounds"], opts["hold_ramp"]))
+         # initial_lr = lr/div_factor
+         # min_lr = initial_lr/final_div_factor
+         if is_resumed:
+@@ -308,6 +323,79 @@ class Trainer:
+         #     optimizer.load_state_dict(checkpoint["optimizer"])
+         return checkpoint
+ 
++    PRIOR_SKIP = (
++        "camera_mlp.",
++        "intrinsics.",
++        "appr_embedding.",
++        "warp.articulation.linear_",
++        "warp.articulation.so3.",
++        "warp.articulation.time_embedding.",
++    )
++
++    @staticmethod
++    def prior_states(own, prior, extra_skip=()):
++        """Pick the tensors of a category checkpoint to load into a model
++
++        Args:
++            own (Dict): The model's state dict
++            prior (Dict): The checkpoint's "model" state dict
++            extra_skip (Tuple): Further name parts not to take from the prior
++        Returns:
++            states (Dict): Tensors to load (instance codes: the prior's mean code)
++            report (Dict): Names loaded, set to the mean code, skipped, mismatched
++        """
++        prior = remove_ddp_prefix(prior)
++        states = {}
++        report = {
++            k: []
++            for k in ("loaded", "mean_code", "skipped_by_rule", "shape_mismatch", "not_in_prior")
++        }
++        for k, v in own.items():
++            if any(s in k for s in Trainer.PRIOR_SKIP + tuple(extra_skip)):
++                report["skipped_by_rule"].append(k)
++            elif k not in prior:
++                report["not_in_prior"].append(k)
++            elif prior[k].shape == v.shape:
++                states[k] = prior[k].clone()
++                report["loaded"].append(k)
++            elif (
++                "inst_embedding" in k
++                and prior[k].dim() == 2
++                and prior[k].shape[1] == v.shape[1]
++            ):
++                states[k] = prior[k].mean(0, keepdim=True).expand(v.shape[0], -1).clone()
++                report["mean_code"].append(k)
++            else:
++                report["shape_mismatch"].append(
++                    "%s prior %s own %s" % (k, tuple(prior[k].shape), tuple(v.shape))
++                )
++        report["prior_not_used"] = sorted(set(prior) - set(own))
++        return states, report
++
++    def load_prior(self, path):
++        """Start shape, colour, skeleton and skinning from a category checkpoint
++        (see prior_states), loaded with weights_only so that no code in it runs"""
++        model = self.model.module if hasattr(self.model, "module") else self.model
++        prior = torch.load(path, map_location="cpu", weights_only=True)["model"]
++        extra = [x for x in self.opts.get("prior_skip", "").split(",") if x]
++        states, report = self.prior_states(model.state_dict(), prior, extra)
++        model.load_state_dict(states, strict=False)
++        model.fields.reset_geometry_aux()
++        if get_local_rank() == 0:
++            with open("%s/prior_load.json" % self.save_dir, "w") as f:
++                json.dump(report, f, indent=1)
++            print(
++                "prior %s: loaded %d, mean code %d, skipped by rule %d, shape mismatch %d, not in prior %d"
++                % (
++                    path,
++                    len(report["loaded"]),
++                    len(report["mean_code"]),
++                    len(report["skipped_by_rule"]),
++                    len(report["shape_mismatch"]),
++                    len(report["not_in_prior"]),
++                )
++            )
++
+     def load_checkpoint_train(self):
+         """Load a checkpoint at training time and update the current step count
+         and round count
+@@ -323,6 +411,32 @@ class Trainer:
+         # reset near_far
+         self.model.fields.reset_geometry_aux()
+ 
++    def hold_factor(self, round_count, i):
++        """Learning-rate factor of the held body at step i of a round: 0 during --hold_rounds, then a linear ramp
++        over --hold_ramp rounds, then 1"""
++        h = self.opts.get("hold_rounds", 0)
++        if not getattr(self, "hold_idx", None) or round_count >= h + self.opts.get("hold_ramp", 0):
++            return 1.0
++        if round_count < h:
++            return 0.0
++        done = (round_count - h) * self.opts["iters_per_round"] + i + 1
++        return done / float(self.opts["hold_ramp"] * self.opts["iters_per_round"])
++
++    def apply_hold(self, round_count, i):
++        """--hold_rounds: drop the held body's gradients during the hold (no update, no weight decay, not in the
++        gradient clipping), scale its learning rate during the ramp (the scheduler sets it afresh every step)"""
++        hf = self.hold_factor(round_count, i)
++        if hf >= 1.0:
++            return hf
++        for gi in self.hold_idx:
++            g = self.optimizer.param_groups[gi]
++            if hf == 0.0:
++                for p in g["params"]:
++                    p.grad = None
++            else:
++                g["lr"] = g["lr"] * hf
++        return hf
++
+     def train_one_round(self, round_count):
+         """Train a single round (going over mini-batches)
+ 
+@@ -346,6 +460,7 @@ class Trainer:
+             # print(total_loss)
+             # self.print_sum_params()
+ 
++            self.apply_hold(round_count, i)
+             self.check_grad()
+             self.optimizer.step()
+             self.scheduler.step()
+diff --git a/lab4d/third_party/quaternion/setup.py b/lab4d/third_party/quaternion/setup.py
+index 5d4a252..d4b3546 100644
+--- a/lab4d/third_party/quaternion/setup.py
++++ b/lab4d/third_party/quaternion/setup.py
+@@ -7,12 +7,12 @@ from torch.utils.cpp_extension import BuildExtension, CUDAExtension
+ _src_path = os.path.dirname(os.path.abspath(__file__))
+ 
+ nvcc_flags = [
+-    '-O3', '-std=c++14',
++    '-O3', '-std=c++17',
+     '-U__CUDA_NO_HALF_OPERATORS__', '-U__CUDA_NO_HALF_CONVERSIONS__', '-U__CUDA_NO_HALF2_OPERATORS__',
+ ]
+ 
+ if os.name == "posix":
+-    c_flags = ['-O3', '-std=c++14']
++    c_flags = ['-O3', '-std=c++17']
+ elif os.name == "nt":
+     c_flags = ['/O2', '/std:c++17']
+ 
