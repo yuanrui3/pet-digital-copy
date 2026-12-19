@@ -516,6 +516,11 @@ def main():
         print("H", json.dumps(rep["H"]), flush=True)
         if len(idx):
             save(hrgb1, hrc, os.path.join(out, "a2s_graft_tex_c7clean%s.jpg" % tag))
+    if os.environ.get("DUMP") == "1":  # the repaired colours before any picture file, for a later step (c7_even.py)
+        d = {"body_rgb": rgb1, "moved": moved.astype(np.float32), "place_of": place_of.astype(np.uint8)}
+        if "H" in places and "C" in fields and head_tex:
+            d["head_rgb"] = hrgb1
+        np.savez_compressed(os.path.join(out, "clean_texels%s.npz" % tag), **d)
     json.dump(rep, open(os.path.join(out, "clean%s.json" % tag), "w"), indent=1)
     print("F4", json.dumps(rep["F4"]), flush=True)
 

@@ -6186,3 +6186,34 @@ place by the number 0 instead of the body's midline; and the first rerun's short
 which the outside read had warned about when it preferred the white-fraction treatment. Tools added:
 `c7_clean.py` (the repair), `c7_flaws.py` (a first measuring tool, superseded by the numbers `c7_clean.py` prints),
 `c7_views.py`'s close-up option, `c7_coat.py`'s `DUMP=1`.
+
+## Creator 7's cat: one white (2026-12-18; made, not adopted)
+
+**From here on this public record is shortened.** The full notes are private, because they are full of numbers read off
+one creator's footage: the cat's build, its face and the colours of its fur. Here are the methods, the rules, the
+verdicts and the lessons. Limits and test scores are given where they say nothing about the cat itself.
+
+**Asked for:** one even white. In the repaired coat (`clean3`) the white fur was two whites: bright and neutral on the
+flanks and back, dull and beige on the chest, legs, throat and belly. The step under the chin lay inside the head piece,
+not at the join of head and body.
+
+**Method (`cluster/c7_even.py`; measured with `c7_whites.py`).** One reference white from trusted bright fur; each patch
+of dull white is lifted towards it in Lab; marks keep their colour; the change is weighted by how white a texel is near
+a mark's edge. Eleven checks (W1 to W11) were written before the first run, W1 by eye.
+
+- **First run: failed.** White fur in deep shade under the belly had been taken for a marking and left dark, so a hard
+  belt showed along both flanks. The painted face, also left alone, now sat dull against a bright neck.
+- **Rerun 1: good by eye, two number checks missed narrowly.** Shaded white is recognised by where it is on the body,
+  and the face is re-lit by one curve tied at white and at the marks. The hind feet had been left out.
+- **Rerun 2, the last allowed: one white from face to feet by eye, ten of eleven checks pass, and W8 fails.** The identity
+  check accepts 7 of 16 views, against 15 of 16 for the coat before. **By the stop rule the old coat stays.**
+
+**Two diagnostics, each named before it ran (0.09 GPU-hours).** Bringing the evened coat to the footage's
+exposure and colour cast restored nothing, so it is not overall brightness, which had been my guess
+(`c7_gain.py`). Swapping body and head pieces showed that most of the fall comes from the body and about a fifth
+from the face. Why the identity model reads the cat less well without the baked-in shade was not tested.
+
+**The user's decision: keep the old coat.** The evened one is kept as a record.
+
+**Lessons.** Measure a region before calling it bright. A correlation punishes changes to flat areas that no eye can see.
+Judge identity on a before-and-after pair under the page's own lights, and write that into the rules beforehand.
