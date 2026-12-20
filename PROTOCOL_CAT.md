@@ -6217,3 +6217,60 @@ from the face. Why the identity model reads the cat less well without the baked-
 
 **Lessons.** Measure a region before calling it bright. A correlation punishes changes to flat areas that no eye can see.
 Judge identity on a before-and-after pair under the page's own lights, and write that into the rules beforehand.
+
+## Creator 7's cat: a ready-made cat model fitted to the footage (2026-12-18 to 19; failed)
+
+**Why.** Every copy learned from video had to invent shape, joints and movement at once. Here the page cat's rigged body is
+reshaped by a few numbers and posed to match the outlines and keypoints of the standing frames
+(`cluster/c7_fit.py`, `c7_fit_kp.py`, `c7_fit_show.py`; CPU only). A quarter of the frames was held back.
+
+- **First result: failed by eye.** The self-test on a made-up cat passed. On the real frames the model covered the cat's
+  patch of the picture as a squashed animal with folded, twisted legs. The turntable judge passed it all the same.
+- **Rerun 1: better, still failed by eye.** With twisting held down the limbs are limbs again, but the cat is long and low
+  and pitched nose-down.
+- **Rerun 2 stopped at its self-test.** Two soft-tissue shapes were added (belly sag, girth). On a made-up cat with perfect
+  outlines the fit got both wrong by a quarter while the overlap still read 0.96.
+
+**The finding:** the template with its shape frozen overlapped the held-back frames as well as the fitted one did. On this
+footage the outline and the keypoints fix the pose and the camera, not the shape. That is also why learned copies pass
+their numbers and fail by eye.
+
+**Lessons.** Always fit the frozen-shape baseline. Let the self-test test the numbers that matter. An overlap that a wrong
+shape also reaches is no evidence.
+
+**An outside read on "mesh + per-frame texture" videos (GPT-6.3 Astra, asked by the user):** each frame's own pixels on
+a rough mesh look right from the filmed side whatever the depth. It is a replay, not evidence of a 3D shape.
+
+## Creator 7's cat: a round body shaped by hand on the page cat's mesh (2026-12-19; failed)
+
+Shape amounts were set by hand from a ruler on side-on frames, on the same mesh, skin weights and coat layout
+(`cluster/c7_round.py`), and only pose and camera were fitted. Three shapes were allowed; one was used.
+
+- Measuring first corrected my own reading of what was wrong with the page body's build.
+- The bulk and length came out right by eye. The fitted pose crouches on folded legs, so the check on the room under
+  the belly fails, and the held-back overlap does not reach its bar.
+- A neck joint, the one pose fix allowed, took away much of the leg turning and did not cure the crouch.
+
+## The walking copy's "unstable form" (2026-12-19; one change kept)
+
+The user, on the private preview: the copy walks fine but its form is unstable. What follows changed only that preview.
+The numbers are about the page cat's own walk (version 25).
+
+- **Firm trunk: failed at the turns.** Measured over the walk, distances between fixed points of the trunk swing by 8 to
+  43 %. Making the trunk's skin rigid removes that, and then the hind legs and tail sit off-centre when the cat turns.
+- **Hind legs and tail tied to the trunk: failed.** The form holds within about 3 %, but stretched skin gathers where the legs
+  meet the belly. This mesh's legs have no boundary with the trunk. The user saw no difference in the clip.
+- **Holding tip and lean: kept on the private copy.** Three quarters of the slow departure from the walk's own median is
+  taken out, before and after the legs are bent. The spread of the nose-down tip falls to about a quarter. The user preferred it.
+- **Holding the height: failed.** Where the copy crouches, its paws are planted too far out for the legs to reach from
+  standing height. Moving the body cannot cure that.
+- **Paw marks laid again for a steady body: failed on one of two walks.** `cluster/gait_cycle.py` gained `POSTURE`. The
+  script reproduces version 25's steps exactly with its defaults. Most of the sinking turned out to be added by its own
+  lowering step.
+- **Replacing the lowering rule: not worth a run.** Each leg's need, read separately, showed that the lever is the paw turn the
+  script keeps from the model's pose, not the lowering rule.
+- **Planted paws in their standing turn (`PAWSTD`): most checks pass, not kept.** The largest one-second lowering stays over
+  its bar. In stills the difference looked plain to me. The user saw none in the clip.
+
+**Lesson.** Twice a measured improvement was not what the user sees. What they mean by the unstable form was not pinned
+down by measurement. The page and version 25 are unchanged.

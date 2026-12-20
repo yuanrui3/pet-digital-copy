@@ -61,6 +61,14 @@ PROTECT = tuple(int(x) for x in os.environ.get("PROTECT", "9").split(",") if x.s
 DENSE = os.environ.get("DENSE") == "1"
 SLIDE = float(os.environ.get("SLIDE_MM", 0)) / 1000
 LEVEL = int(os.environ.get("LEVEL", "0"))               # 1: pitch the body so front and hind legs bend alike; 2: pitch and roll
+# POSTURE=0.75 (PROTOCOL_CAT.md, "Re-laying the paw marks for a body held steady"): before the steps are laid, the
+# slow part of the trunk's tip, lean and height is pulled to the median over all walk frames, this share removed
+POSTURE = float(os.environ.get("POSTURE", 0))
+# PAWSTD=1 ("Change the solver"): the wrist's place from the paw is the walks' median in the levelled heading, not
+# the model's pose that frame; the foot (wrist bone and paw bone, rigid) is turned about the wrist to match
+PAWSTD = os.environ.get("PAWSTD") == "1"
+PAW_C = None  # rest centre of each paw's points, set once the page is read
+POSTURE_HZ = float(os.environ.get("POSTURE_HZ", 0.5))
 MAX_PITCH = np.radians(float(os.environ.get("MAX_PITCH", 10)))
 STRETCH = 1.05
 MIN_STANCE = 3            # steps a paw stays down before it may lift again
@@ -133,8 +141,22 @@ def two_bone_pole(Hp, Kp, Wp, tgt, pole):
     return K2, W2, R1, R2, s
 
 
-def bend_to(T, Jr, tgt):
-    """T (n,25,3,4), wrist targets tgt (n,4,3) in the cat's frame -> bent bones, lengthening (n,4)"""
+def std_wl(H):
+    """(n,3,3) facing -> (n,4,3) wrist minus paw, room, from the standing offsets WLS (sideways, forward, down)"""
+    lat, fwd = axes(H)
+    Y = WLS[None, :, 0, None] * lat[:, None] + WLS[None, :, 1, None] * fwd[:, None]
+    Y[..., 1] += WLS[None, :, 2]
+    return Y
+
+
+def foot_cat(H):
+    """the standing foot vector, wrist -> paw, in the cat's own frame (n,4,3)"""
+    return np.einsum("nji,npj->npi", H, -std_wl(H))
+
+
+def bend_to(T, Jr, tgt, foot=None):
+    """T (n,25,3,4), wrist targets tgt (n,4,3) in the cat's frame -> bent bones, lengthening (n,4); with foot
+    (n,4,3), the wrist and paw bones turn as one piece about the wrist so the paw sits along it"""
     T2 = T.copy()
     J = joints_of(T, Jr)
     sv = np.ones((len(T), 4))
@@ -143,8 +165,13 @@ def bend_to(T, Jr, tgt):
         K2, W2, R1, R2, s = two_bone_pole(Hp, Kp, Wp, tgt[:, p], np.broadcast_to(POLE[p], Hp.shape))
         sv[:, p] = s
         Rm = R1 @ half_turn(np.swapaxes(R1, -1, -2) @ R2)
-        for b, Rd, c, c2 in ((bt, R1, Hp, Hp), (bm, Rm, Kp, K2), (bw, half_turn(R2), Wp, W2),
-                             (bp, np.broadcast_to(np.eye(3), R1.shape), Pp, Pp + (W2 - Wp))):
+        moves = ((bt, R1, Hp, Hp), (bm, Rm, Kp, K2), (bw, half_turn(R2), Wp, W2),
+                 (bp, np.broadcast_to(np.eye(3), R1.shape), Pp, Pp + (W2 - Wp)))
+        if foot is not None:
+            v0 = np.einsum("nij,j->ni", T[:, bp, :, :3], PAW_C[p]) + T[:, bp, :, 3] - Wp
+            Rq = rot_between(v0 / np.linalg.norm(v0, axis=-1, keepdims=True), foot[:, p] / np.linalg.norm(foot[:, p], axis=-1, keepdims=True))
+            moves = moves[:2] + ((bw, Rq, Wp, W2), (bp, Rq, Wp, W2))
+        for b, Rd, c, c2 in moves:
             if b in PROTECT:
                 continue
             T2[:, b, :, :3] = Rd @ T[:, b, :, :3]
@@ -260,8 +287,96 @@ for tr in walks:
     base += len(tr["bones"])
 assert base == len(walk_dy), (base, len(walk_dy))
 
+# ---- pass 0 (POSTURE): hold the body's posture before anything is laid
+if POSTURE:
+    from scipy.signal import butter, filtfilt
+    tailw = (pg.wp * np.isin(pg.ip, [12, 13, 14, 15, 16])).sum(1)
+    sel = np.where((pg.P[:, 2] > -0.24) & (pg.P[:, 2] < 0.06) & (pg.P[:, 1] < 0) & (tailw < 0.2))[0][::4]
+    AX = np.array([0.032, -0.177, 0.0955]) - np.array([0.011, -0.158, -0.203])
+    AX /= np.linalg.norm(AX)
+    Ps, pc = pg.P[sel], pg.P[sel].mean(0)
+    bb, ba = butter(2, POSTURE_HZ, fs=10.0)
+
+    def slow(x):
+        return filtfilt(bb, ba, x) if len(x) >= 30 else np.full(len(x), x.mean())
+
+    def read_posture(T, H, r, dy0, ground):
+        X = skin(T, Ps, pg.ip[sel], pg.wp[sel])
+        qc = X.mean(1)
+        M = np.einsum("nvi,vj->nij", X - qc[:, None], Ps - pc)
+        U, _, Vt = np.linalg.svd(M)
+        dt = np.linalg.det(U @ Vt)
+        U[:, :, 2] *= dt[:, None]
+        R = U @ Vt
+        A = np.einsum("nij,nj->ni", H, R @ AX)                    # withers -> tail base, room (y down)
+        C = np.einsum("nij,nj->ni", H, R[:, :, 0])                # the cat's left, room
+        cy = ground - (np.einsum("nij,nj->ni", H, qc)[:, 1] + r[:, 1] + dy0)   # trunk centre above the ground
+        return qc, A, C, np.degrees(np.arcsin(np.clip(-A[:, 1], -1, 1))), cy
+
+    def rodrigues(ax, ang):
+        K = np.zeros((len(ang), 3, 3))
+        K[:, 0, 1], K[:, 0, 2], K[:, 1, 0], K[:, 1, 2], K[:, 2, 0], K[:, 2, 1] = -ax[:, 2], ax[:, 1], ax[:, 2], -ax[:, 0], -ax[:, 1], ax[:, 0]
+        s, c = np.sin(ang)[:, None, None], np.cos(ang)[:, None, None]
+        return np.eye(3)[None] + s * K + (1 - c) * (K @ K)
+
+    def lean_of(A, C):
+        """lean (deg): the height of the cat's left side vector once made square to the trunk's axis"""
+        Cp = C - (C * A).sum(1, keepdims=True) * A
+        Cp /= np.linalg.norm(Cp, axis=1, keepdims=True)
+        return np.degrees(np.arcsin(np.clip(Cp[:, 1], -1, 1))), Cp
+
+    PO = []
+    for tr in walks:
+        T, H, r = tr["bones"].astype(np.float64), tr["H"], tr["root"]
+        dy0 = walk_dy[tr["base"]:tr["base"] + len(T)]
+        lowP = pg.pose(T, H)[2]
+        graw = lowP + r[:, 1] + dy0
+        tr["ground_raw"] = graw
+        ground = np.minimum(smooth(graw), pg.floor)
+        qc, A, C, nd, cy = read_posture(T, H, r, dy0, ground)
+        ln, Cp = lean_of(A, C)
+        PO.append((qc, A, Cp, nd, ln, cy))
+    med = [float(np.median(np.concatenate([o[k] for o in PO]))) for k in (3, 4, 5)]
+    print("posture over all walk frames, median: tip %.2f deg nose down, lean %.2f deg, trunk centre %.1f cm above the ground" % (med[0], med[1], 100 * med[2]), flush=True)
+    PD = {}
+    for tr, (qc, A, Cp, nd, ln, cy) in zip(walks, PO):
+        T, H = tr["bones"].astype(np.float64), tr["H"]
+        nd2 = nd - POSTURE * (slow(nd) - med[0])
+        ln2 = ln - POSTURE * (slow(ln) - med[1])
+        cy2 = cy - POSTURE * (slow(cy) - med[2])
+        # tip: turn about the level axis square to the trunk's heading; lean: roll about the trunk's new axis
+        hx = A * np.array([1.0, 0.0, 1.0])
+        hx /= np.maximum(np.linalg.norm(hx, axis=1, keepdims=True), 1e-9)
+        c2, s2 = np.cos(np.radians(nd2))[:, None], np.sin(np.radians(nd2))[:, None]
+        A2 = c2 * hx + s2 * np.array([0.0, -1.0, 0.0])
+        ax1 = np.cross(A, A2)
+        na = np.linalg.norm(ax1, axis=1, keepdims=True)
+        Q1 = rodrigues(ax1 / np.maximum(na, 1e-12), np.arcsin(np.clip(na[:, 0], -1, 1)))
+        C1 = np.einsum("nij,nj->ni", Q1, Cp)
+        lnow = np.degrees(np.arcsin(np.clip(C1[:, 1], -1, 1)))
+        # rolling C1 about A2 by e: y becomes cos(e) C1y + sin(e) (A2 x C1)y
+        v = np.cross(A2, C1)
+        rr = np.maximum(np.hypot(C1[:, 1], v[:, 1]), 1e-9)
+        p0, ac = np.arctan2(v[:, 1], C1[:, 1]), np.arccos(np.clip(np.sin(np.radians(ln2)) / rr, -1, 1))
+        wrap = lambda x: np.arctan2(np.sin(x), np.cos(x))  # noqa: E731
+        e1, e2 = wrap(p0 - ac), wrap(p0 + ac)
+        ep = np.where(np.abs(e1) < np.abs(e2), e1, e2)
+        Qr = rodrigues(A2, ep) @ Q1
+        Ql = np.einsum("nji,njk,nkl->nil", H, Qr, H)              # the same turn in the cat's own frame
+        dl = H[:, 1, :] * (cy - cy2)[:, None]                     # room y is down: raising is a negative shift
+        Tn = T.copy()
+        Tn[..., :3] = np.einsum("nij,nbjk->nbik", Ql, T[..., :3])
+        Tn[..., 3] = np.einsum("nij,nbj->nbi", Ql, T[..., 3] - qc[:, None]) + qc[:, None] + dl[:, None]
+        tr["bones"] = Tn
+        dy0 = walk_dy[tr["base"]:tr["base"] + len(T)]
+        ground = np.minimum(smooth(tr["ground_raw"]), pg.floor)
+        _, A3, C3, nd3, cy3 = read_posture(Tn, H, tr["root"], dy0, ground)
+        PD[tr["name"]] = np.c_[nd, ln, cy, nd3, lean_of(A3, C3)[0], cy3, lnow]
+    np.savez(os.path.join(out, "posture.npz"), names=np.array(list(PD)), **{"t%d" % i: v for i, v in enumerate(PD.values())})
+    np.concatenate([tr["bones"] for tr in walks]).astype(np.float32).tofile(os.path.join(out, "walks_posture.f32"))
+
 # ---- pass 1: per run, joints, paw points (the paw's landmark: mean of its vertices) and the lowest point
-pre, rel, depth = [], [], []
+pre, rel, depth, wls = [], [], [], []
 for tr in walks:
     T, H = tr["bones"].astype(np.float64), tr["H"]
     J = joints_of(T, Jr)
@@ -275,9 +390,14 @@ for tr in walks:
     d = np.einsum("nij,npj->npi", H, L - J[:, TOPS])
     lat, fwd = axes(H)
     rel.append(np.stack([np.einsum("npi,ni->np", d, lat), np.einsum("npi,ni->np", d, fwd)], -1))
+    dw = np.einsum("nij,npj->npi", H, J[:, WRISTS] - L)   # wrist minus paw, room
+    wls.append(np.stack([np.einsum("npi,ni->np", dw, lat), np.einsum("npi,ni->np", dw, fwd), dw[..., 1]], -1))
     depth.append(lo - hl)                              # how far the paw's lowest point is below its landmark
 O_NOM = np.median(np.concatenate(rel), axis=0)         # (4,2) where the model's paw sits from its top joint: lateral, forward
 DEPTH = np.median(np.concatenate(depth), axis=0)       # (4,)
+WLS = np.median(np.concatenate(wls), axis=0)           # (4,3) standing wrist from paw: sideways, forward, down
+PAW_C = np.stack([pg.P[s].mean(0) for s in pg.lp[:4]])
+print("standing wrist from paw (sideways, forward, down, m): %s" % np.round(WLS, 3).tolist(), flush=True)
 print("model's paw from its top joint (room level: lateral, forward, m): %s; paw landmark above its sole: %s" % (
     np.round(O_NOM, 3).tolist(), np.round(DEPTH, 3).tolist()), flush=True)
 
@@ -286,11 +406,14 @@ WR, DYK, BONES, DY10, PK, CK, RL, HK, DN = [], [], [], [], [], [], [], [], []
 st = {"runs": len(walks), "steps": [0, 0, 0, 0], "forced": 0, "stance_s": [], "swing_m": [], "lowering_m": [],
       "reach_limited_steps": 0, "stance_steps": 0, "on_furniture_frames": 0}
 tests, rng = [], np.random.default_rng(3)
+ONLY = [s for s in os.environ.get("ONLY", "").split(",") if s]   # diagnosis only: lay steps for these walks alone
 for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
+    if ONLY and tr["name"] not in ONLY:
+        continue
     n, H, r = len(T), tr["H"], tr["root"]
     dy0 = walk_dy[tr["base"]:tr["base"] + n]
     # the ground: the cat's own lowest point (always a paw on the walks), smoothed over 0.5 s, never below the floor
-    ground = lowP + r[:, 1] + dy0                      # room y (down)
+    ground = tr["ground_raw"] if POSTURE else lowP + r[:, 1] + dy0   # room y (down); with POSTURE, as it was before the hold
     near = np.abs(ground - pg.floor) < FLOOR_NEAR
     ground = np.minimum(smooth(ground), pg.floor)
     st["on_furniture_frames"] += int((~near).sum())
@@ -298,7 +421,7 @@ for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
     G = to_room(J[:, TOPS], H, r, dy0)
     Lr = to_room(L, H, r, dy0)
     Wr = to_room(J[:, WRISTS], H, r, dy0)
-    WL = Wr - Lr
+    WL = std_wl(H) if PAWSTD else Wr - Lr
     N = nominal(G, H, ground)
     dv = N + WL - G
     full = np.linalg.norm(J[:, MIDS] - J[:, TOPS], axis=-1) + np.linalg.norm(J[:, WRISTS] - J[:, MIDS], axis=-1)
@@ -307,6 +430,9 @@ for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
     lower = dv[..., 1] - np.sqrt(np.maximum(tgt_len ** 2 - hh2, 0))
     st.setdefault("diag", []).append(np.c_[lower, ground[:, None] - G[..., 1], np.sqrt(np.maximum((STRETCH * full) ** 2 - hh2, 0)) + 0 * full,
                                            WL[..., 1], -WL[..., 1] * 0 + full])
+    if os.environ.get("LOWER_LOG"):
+        need = lambda E: dv[..., 1] - np.sqrt(np.maximum((E * full) ** 2 - hh2, 0))  # noqa: E731
+        st.setdefault("need_log", {})[tr["name"]] = np.c_[need(0.95), need(1.0), np.sqrt(hh2), np.hypot(WL[..., 0], WL[..., 2]), full, dv[..., 1]]
     jf, jh = J[:, TOPS[:2]].mean(1), J[:, TOPS[2:]].mean(1)
     pivot = (jf + jh) / 2
     roll = np.zeros(n)
@@ -325,6 +451,8 @@ for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
         pitch = np.zeros(n)
         lower = smooth(np.clip(lower.min(1) if LOWER_BY == "min" else lower.mean(1), -0.02, 0.05))
     st["lowering_m"].append(lower)
+    if os.environ.get("LOWER_LOG"):
+        st.setdefault("lower_log", {})[tr["name"]] = np.c_[lower, ground - G[:, :2, 1].mean(1), ground - G[:, 2:, 1].mean(1)]
     st.setdefault("pitch_deg", []).append(np.degrees(pitch))
     st.setdefault("roll_deg", []).append(np.degrees(roll))
     dy = dy0 + lower
@@ -342,7 +470,7 @@ for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
     Lk = level_pts(L[tk] * (1 - f)[:, None, None] + L[t1] * f[:, None, None], pk, ck, rk_)
     Gk = to_room(Jk[:, TOPS], Hk, rk, dyk)
     Wk = to_room(Jk[:, WRISTS], Hk, rk, dyk)
-    WLk = Wk - to_room(Lk, Hk, rk, dyk)
+    WLk = std_wl(Hk) if PAWSTD else Wk - to_room(Lk, Hk, rk, dyk)
     gk = ground[tk] * (1 - f) + ground[t1] * f
     Nk = nominal(Gk, Hk, gk)
     fwdk = axes(Hk)[1]
@@ -432,23 +560,27 @@ for i, (tr, (T, J, L, lowP)) in enumerate(zip(walks, pre)):
     dy = dyk[s0]
     T = head_turn(level(tr["bones"].astype(np.float64), pk[s0], ck[s0], rk_[s0]), headk[s0])
     tc = np.einsum("nji,npj->npi", H, Wt[s0] - r[:, None] - np.c_[np.zeros(n), dy, np.zeros(n)][:, None])
-    Tb, _ = bend_to(T, Jr, tc)
+    Tb, _ = bend_to(T, Jr, tc, foot_cat(H) if PAWSTD else None)
     BONES.append(Tb.astype(np.float32))
     DY10.append(dy)
     if DENSE and tr.get("sub") == "free":               # every 30 Hz step, bent as the page bends it
         tck = np.einsum("kji,kpj->kpi", Hk, Wt - rk[:, None] - np.c_[np.zeros(K), dyk, np.zeros(K)][:, None])
-        Tbk, _ = bend_to(Tk, Jr, tck)
+        Tbk, _ = bend_to(Tk, Jr, tck, foot_cat(Hk) if PAWSTD else None)
         DN.append((tr["base"], n, Tbk.astype(np.float32), rk.astype(np.float32), Hk.astype(np.float32), dyk.astype(np.float32)))
     if i in (0, 5, 20, 60, 100) and K > 40:             # for the page's solver: a few steps, samples and between
         for k in rng.choice(K - SUB, 3, replace=False):
             tcat = Hk[k].T @ (Wt[k] - rk[k] - np.array([0, dyk[k], 0])).T
-            Tb1, _ = bend_to(Tk[k:k + 1], Jr, tcat.T[None])
+            Tb1, _ = bend_to(Tk[k:k + 1], Jr, tcat.T[None], foot_cat(Hk[k:k + 1]) if PAWSTD else None)
             tests.append({"run": i, "step": int(k), "chain_bones": CHAINS.tolist(),
                           "bones": Tb1[0][CHAINS.reshape(-1)].tolist(), "root": rk[k].tolist(), "dy": float(dyk[k]),
                           "H": Hk[k].tolist()})
     if i % 20 == 0:
         print("run %d/%d: %d frames, steps per paw so far %s" % (i + 1, len(walks), n, st["steps"]), flush=True)
 
+if "need_log" in st:
+    np.savez(os.path.join(out, "need_log.npz"), names=np.array(list(st["need_log"])), **{"t%d" % i: v for i, v in enumerate(st["need_log"].values())})
+if ONLY:
+    sys.exit(0)
 WRa, DYa = np.concatenate(WR).astype(np.float16), np.concatenate(DYK).astype(np.float32)
 assert np.abs(np.concatenate(WR)).max() < 60000
 blobs = [("wrist", WRa), ("dy", DYa)]
@@ -462,6 +594,7 @@ meta, nbytes = pack(os.path.join(out, "gait.bin"), blobs)
 json.dump({"blobs": meta, "bytes": nbytes, "sub": SUB, "chains": CHAINS.tolist(), "rest_joints": Jr.tolist(),
            "stretch": STRETCH, "pole": POLE.tolist(), "cut_deg": CUT_DEG, "max_bend_deg": MAX_BEND, "protect": list(PROTECT),
            "head_bone": HEAD_BONE, "head_joint": HEAD_JOINT,
+           **({"paw_std": WLS.tolist(), "paw_rest": PAW_C.tolist()} if PAWSTD else {}),
            "units": "metres; wrist: wrist or hock target minus the cat's place at that 0.1 s frame, room axes (y down); "
                     "dy: room y shift per step; pitch (radians) and pivot (cat's frame): every bone turned about the cat's x "
                     "axis through the pivot before the legs bend", "from": "gait_cycle.py (the walking cycle on the copy's walks)"},
@@ -497,5 +630,7 @@ res["per_leg_q10_q50_q90"] = {name: {"lowering_needed": np.percentile(D[:, p], [
                                      "wrist_above_paw": np.percentile(-D[:, 12 + p], [10, 50, 90]).round(3).tolist(),
                                      "chain_length": np.percentile(D[:, 16 + p], [10, 50, 90]).round(3).tolist()}
                               for p, name in enumerate(["front -x", "front +x", "hind -x", "hind +x"])}
+if "lower_log" in st:
+    np.savez(os.path.join(out, "lower_log.npz"), names=np.array(list(st["lower_log"])), **{"t%d" % i: v for i, v in enumerate(st["lower_log"].values())})
 json.dump(res, open(os.path.join(out, "gait_stats.json"), "w"), indent=1)
 print(json.dumps(res, indent=1))
