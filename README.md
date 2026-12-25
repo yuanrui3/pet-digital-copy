@@ -53,6 +53,16 @@ repository, split out on its own.
     and version 25 walk, wearing that cat's coat and a face painted from one real frame (`cluster/c7_coat.py`,
     `c7_face.py`), then a repair of three small flaws in the coat (`c7_clean.py`). It passed its checks. It is
     private: nothing from it is on the page, and the page stays at version 25.
+  - From here on the public record is shortened (see "What is not here").
+  - "One white" (2026-12-18): the coat's two whites evened into one. Good by eye, failed the identity check, not adopted.
+  - "A ready-made cat model fitted to the footage" and "a round body shaped by hand" (2026-12-18 to 19): both failed.
+    The outline fixes the pose and the camera, not the shape.
+  - "The walking copy's unstable form" (2026-12-19): seven ideas for steadying the walk. Holding the body's tip and lean
+    was kept on the private copy, the rest was not.
+  - "Sixth outside review: Gemini" (2026-12-24): stop working on the borrowed body.
+  - "Image-to-3D from single standing frames" to "A new head from a close-up" (2026-12-24): TripoSG makes a body with four
+    separate legs from one sharp frame, and a head from a close-up. The body was rigged, walked, and given that cat's
+    coat and face. The user kept it. It is private too.
 - `PROTOCOL_BEHAVIOUR.md`, `PROTOCOL_STIMULUS.md`: the behaviour model (where the cat goes, how it reacts to people).
 - `PROTOCOL.md`: the overall plan.
 - `viewer/index.html`: the page (three.js; the cat is skinned on the CPU every frame).
@@ -72,6 +82,12 @@ repository, split out on its own.
   and creators are not named. The landmark files that `cluster/c7_coat.py` and `c7_face.py` read (points marked on
   one cat's frames) are left out for the same reason, so those scripts need landmark files of your own, in the
   format their headers describe.
+- **Numbers read off that creator's footage, from 2026-12-18 on:** the cat's build, face and fur colours are left out
+  of the notes, which are shortened for that reason. In the scripts, hand-read marks, outlines and joint places are
+  replaced by empty tables with a comment on the format: `cluster/c7_round.py`, `i3d_rig.py`, `i3d_legs.py`,
+  `i3d_stand.py`, `i3d_face_marks.py`, `i3d_headcut.py`, `i3d_coat_cam.py`. These need your own values before they run.
+  The scripts that shape and paint the head and lay the coat are left out whole, so `i3d_stand.py` needs a `head.npz`
+  of your own (a closed mesh: `V`, `F`).
 - **Public sources:** the source videos and datasets (Agent-to-Sim's cat videos and room scan, Lab4D's cat-85 set).
 
 ## Placeholders
