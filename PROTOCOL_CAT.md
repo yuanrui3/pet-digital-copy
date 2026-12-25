@@ -6274,3 +6274,106 @@ The numbers are about the page cat's own walk (version 25).
 
 **Lesson.** Twice a measured improvement was not what the user sees. What they mean by the unstable form was not pinned
 down by measurement. The page and version 25 are unchanged.
+
+## Sixth outside review: Gemini on creator 7's cat without new footage (2026-12-24)
+
+Text only: no names, pictures or links. **Verdict:** not over, but stop working on the borrowed body, and put likeness
+before movement. Its order: an artist-made rigged cat reshaped to this one; a Gaussian splat of the sitting view, which
+cannot walk; image-to-3D from a standing frame.
+
+Its claims were checked. The licences it named hold (TRELLIS.2, TripoSG, UniRig and Spark MIT; gsplat Apache-2.0; 2DGS
+non-commercial). "A sitting splat gives an exact face" does not hold: the head is bowed for nearly the whole circle.
+"3 to 4 hours of skilled sculpting" has nobody here to do it.
+
+## Image-to-3D from single standing frames (2026-12-24; one of six passes)
+
+**Question.** Can one sharp frame give this cat's own shape with four separate legs? Private; pictures and shapes stay on
+the cluster. TRELLIS.2 was the first choice and is blocked: its image reader (DINOv3) is handed out only on request.
+**TripoSG** (MIT code and weights, shape only) was used instead (`cluster/setup_triposg.sh`, `i3d_cutout.py`,
+`i3d_run.py`, `run_i3d.sbatch`, `i3d_closer.py`).
+
+**Run.** Three frames, two seeds each, TripoSG's own settings, no reruns: 0.154 GPU-hours on one A10.
+
+**Pass rule, by eye:** four separate legs with air between them from below and from the side, one closed body, this cat's
+build, tail, head, two ears, a believable unseen side.
+
+**Result: one of six passes.** The others fail, for example on a hind leg growing from the belly, a missing face, or legs in
+one line.
+The outline's overlap with the frame, reported and not a gate, was *lowest* for the shape that passes. The frame's pose
+is built into the shape, and its far side is the model's guess, not a measurement.
+
+## Can the new body bend? (2026-12-24; pass)
+
+Hind legs only, in plain grey (`cluster/i3d_legs.py`, `i3d_legs_zoom.py`, `i3d_legs_clip.py`). Joints were placed by hand.
+**The skin weights come from inside the solid:** each bone and the trunk own a fixed core, and harmonic weights fill the
+cells between, so a leg cannot pull on what it only passes near. The test swings the hind legs until they have swapped places.
+
+**It passes by eye with one of two adjustments.** The groin folds, and the legs stay apart. The page cat's body in the same
+poses tears into sheets. Not all numbers favour the new body: fully swapped, 21 % of its hind skin is stretched more than
+1.5 times, against 4 to 16 % for the control.
+
+## The new body walks, in plain grey (2026-12-24)
+
+**Stand: pass with one adjustment (`cluster/i3d_rig.py`, `i3d_stand.py`).** The head was turned far to the side in the frame.
+Bending it back would have crushed the short neck, so it was cut free, turned rigidly, given a tapered neck, joined as
+signed distances and meshed again. The legs were turned to a stand by the weights above; 28 bones in all.
+
+**Walk (`i3d_walk_src.py`, `i3d_walk.py`).** Path, turning, bend, head movement and the time each paw lifts and lands come
+from the page cat's walk. The places are laid anew for this body, and a planted paw stays exactly where it is. Two stretches of
+8 seconds, chosen by a rule.
+- Checking the skeleton before any skin was moved showed legs asked for up to 1.7 times their length.
+- Adjustment 1 gave the trunk one smooth spine and spread out the source's snap turns.
+- Adjustment 2 keeps the legs apart by their own skin. The first measure of "inside" was wrong and understated the fault.
+  The rebuilt one counts the surfaces a line crosses on its way out of the body, and was first tried on known points.
+- **Result:** no leg enters another at any of the 480 steps, and paws slide 1.4 mm at most. One knee still presses into the
+  flank in 54 of 240 steps of one stretch, so the rule on legs and body is **not a clean pass**. The tail is stiff.
+
+## The new body gets its coat (2026-12-24; pass with small flaws)
+
+Colour is kept on 2,000,000 fixed surface points, not in a texture. Two photos of the same stand are laid over the body part
+by part, with the camera found from matching points (`cluster/i3d_coat_cam.py`). The older coat covers what neither saw,
+and the rest is filled.
+- The first painting failed on tinted legs, a second mouth and misplaced dark fur. Two adjustments followed, and one code
+  correction more than a strict reading of the rule allows.
+- **It passes by eye**, standing and in every tenth frame of both walks.
+- The likeness check accepts 13 of 16 views, against 15 of 16 for the older copy: lower, not better.
+- The right side was never filmed standing. It comes from sitting frames by way of the older coat.
+
+## The head gets the cat's own face (2026-12-24)
+
+Marks on eyes, nose, mouth and ears were read by hand in seven frames, and one symmetric face was solved from all of them
+(`cluster/i3d_face_marks.py`). The skin of the muzzle was moved to the solved distances, the closed eyes were opened, and
+the photo was laid on again in its true pose. Five of the six eye numbers pass and one misses (the slant of one eye).
+The user kept the new face and added that the cheeks were wrong.
+
+**The cheeks: failed, no paint laid.** Several ways of bending the head's cheeks to the outlines in the seven frames were
+tried. Each met the lines and put its error somewhere visible: a hood, a stalk, a shelf, flared corners. **The cause:** the
+marks fit equally well with the head tipped by quite different amounts, so the outlines do not settle where the cheeks
+are. The head had come from a photo in which the face was small, and its cheeks were the model's guess.
+
+## A new head from a close-up (2026-12-24; kept)
+
+**Run.** TripoSG again, on three cut-outs that show the face large (`cluster/i3d_headcut.py`, `i3d_headrun.py`): six shapes,
+0.158 GPU-hours, no reruns. One head was plainly better at the cheeks. It missed two rules (loose pieces and pits; nose
+a little too long), which were repaired in the next step under rules of their own.
+
+**Joining.** The head was cleaned as signed distances, the old head cut off behind the skull, the neck slimmed, and the
+two joined in one skin. Nothing behind the shoulders changed: 0 points, colours, weights or joints.
+
+**Painting.** The photo the head was made from is laid on from its own viewpoint, by 16 marks. Two adjustments went
+to the eyes, the bridge of the nose and the end of the dark cap. It then still failed on dark lobes behind the ears. The user
+asked for two more repairs, each with its rule written first: the lobes, then reddish ear roots whose fill had been taken
+from the pink inside of the ears.
+
+**Result: all seven rules pass, both walks were redrawn, and the user kept the new head.** The likeness check, reported and
+not a gate, accepts 10 of 16 views against 13 of 16 for the head before. The number and the eye disagree, and the user
+chose by eye.
+
+**What changed since the attempts that failed:** the body no longer comes from the video as a whole. One sharp frame
+gives a complete shape with separate legs, a close-up gives the head, and the video only supplies colour and checks.
+
+**Known flaws.** A stiff tail, a step where the tail joins the rump, creases behind the thighs, smoother fur where no photo
+saw the skin. All of it is private. The page stays at version 25.
+
+**Scripts left out here:** those that shape and paint the head and lay the coat (`i3d_head`, `i3d_face`, `i3d_cheeks`,
+`i3d_newhead`, `i3d_newpaint`, `i3d_coat`, `i3d_headcmp`), because positions on this cat run through them.
